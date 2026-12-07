@@ -23,7 +23,15 @@
 # Frontend (React 19 Bilingual PWA)
 cd apps/web && npm install && npm run dev
 
-# Build & Test
+# Backend (FastAPI Modular Monolith — R1..R5)
+cd apps/api && pip install -e ".[dev]" && uvicorn src.main:app --reload
+
+# Full Local Stack (PostgreSQL + PostGIS + Redis + MinIO + API)
+docker compose -f infra/docker-compose.yml up -d
+
+# Verification (Pytest + AI-SDLC Eval Harness + Vitest + Vite Build)
+cd apps/api && pytest -q
+python3 evals/run_ai_eval.py
 cd apps/web && npm test && npm run build
 ```
 

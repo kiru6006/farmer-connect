@@ -11,15 +11,17 @@ from src.core.store import hash_phone, store, utc_now
 from src.modules.r2_router import router as r2_router
 from src.modules.r3_router import router as r3_router
 from src.modules.r4_router import router as r4_router
+from src.modules.r5_router import router as r5_router
 
 app = FastAPI(
     title="Uzhavar Uravu (TN-IFN) API",
-    version="0.4.0",
-    description="Tamil Nadu Integrated Farmers Network — FastAPI Modular Monolith",
+    version="1.0.0",
+    description="Tamil Nadu Integrated Farmers Network — FastAPI Modular Monolith (R0–R5)",
 )
 app.include_router(r2_router)
 app.include_router(r3_router)
 app.include_router(r4_router)
+app.include_router(r5_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -74,7 +76,7 @@ class GrievanceCreate(BaseModel):
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "uzhavar-uravu-api", "phase": "R1"}
+    return {"status": "ok", "service": "uzhavar-uravu-api", "phase": "R5"}
 
 
 @app.post("/api/v1/auth/otp/request")

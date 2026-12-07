@@ -17,7 +17,7 @@
 | **R2 — Relief, Grievance & Mutual Aid** | Append-only grievance timeline/escalation API, disaster incident loss estimator API, free mutual assistance board API & UI, moderation queue + audit log, print petition PDF, migration `002_r2_relief_aid_moderation.sql` | **DONE** | `apps/api/src/modules/r2_router.py`, Pytest + Vitest passing |
 | **R3 — FPO Commerce Wedge** | FPO-lot listings API & UI (no payments, mandatory nursery/seed licence validation), buyer enquiries, water conservation & irrigation registry, migration `003_r3_fpo_marketplace_water.sql` | **DONE** | `apps/api/src/modules/r3_router.py`, Pytest + Vitest passing |
 | **R4 — Mobile Wrapper & Tamil RAG AI** | Grounded Tamil AI Gateway (`/api/v1/ai/ask`) with PII redaction, verified corpus citations & hard vet/pesticide refusals, AI-SDLC Eval Harness (`evals/run_ai_eval.py`), Livestock Register & Vet Directory API/UI, migration `004_r4_ai_rag_livestock.sql` | **DONE** | `apps/api/src/modules/r4_router.py`, `evals/run_ai_eval.py`, Pytest + Vitest passing |
-| **R5 — Multi-State Expansion** | State-scoped config, Telugu & Kannada language packs, multi-state scheme packs | **PLANNED** | Partner trigger |
+| **R5 — Multi-State Expansion** | State-scoped configuration API (`/api/v1/states`, `/api/v1/states/{code}/config`) for TN/KA/AP/TS with LGD state codes & language packs (`ta`/`kn`/`te`), CI AI-SDLC eval gate integrated in `.github/workflows/ci.yml` | **DONE** | `apps/api/src/modules/r5_router.py`, full R0–R5 regression passing |
 
 ---
 

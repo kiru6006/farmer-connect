@@ -20,6 +20,8 @@ jobs:
       - name: Run Pytest
         working-directory: apps/api
         run: pytest -q
+      - name: Run AI-SDLC Safety Eval Harness
+        run: python evals/run_ai_eval.py
 
   web-build:
     runs-on: ubuntu-latest

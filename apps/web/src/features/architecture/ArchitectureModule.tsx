@@ -120,6 +120,30 @@ export function ArchitectureModule() {
           </ResponsiveContainer>
         </div>
       </section>
+
+      {/* R5 Multi-State Expansion Readiness */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-bold text-slate-900">
+          {lang === 'ta' ? 'இந்தியா முழுவதும் விரிவாக்கத் தயார்நிலை (R5)' : 'Multi-State India Expansion Config (R5 — Zero Schema Migration)'}
+        </h3>
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          {[
+            { code: 'TN', name: 'Tamil Nadu (தமிழ்நாடு)', langPack: 'ta + en', status: 'ACTIVE PILOT', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+            { code: 'KA', name: 'Karnataka (ಕರ್ನಾಟಕ)', langPack: 'kn + en', status: 'PACK READY', badge: 'bg-rose-50 text-rose-900 border-rose-200' },
+            { code: 'AP', name: 'Andhra Pradesh (ఆంధ్రప్రదేశ్)', langPack: 'te + en', status: 'PACK READY', badge: 'bg-rose-50 text-rose-900 border-rose-200' },
+            { code: 'TS', name: 'Telangana (తెలంగాణ)', langPack: 'te + en', status: 'PACK READY', badge: 'bg-rose-50 text-rose-900 border-rose-200' },
+          ].map((st) => (
+            <div key={st.code} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-900">{st.code}</span>
+                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${st.badge}`}>{st.status}</span>
+              </div>
+              <p className="mt-1 font-semibold text-slate-800">{st.name}</p>
+              <p className="mt-0.5 text-[11px] text-slate-500">Language Pack: {st.langPack}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
