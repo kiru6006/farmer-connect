@@ -3,6 +3,7 @@ import {
   Home,
   Layers,
   MapPin,
+  MessageCircle,
   MessageSquare,
   Scale,
   Users,
@@ -14,6 +15,7 @@ const NAV_ITEMS: Array<{ id: PortalTab; labelTa: string; labelEn: string; icon: 
   { id: 'home', labelTa: 'என் பண்ணை', labelEn: 'Farm Home', icon: Home },
   { id: 'directory', labelTa: 'உழவர் அடைவு', labelEn: 'Directory', icon: Users },
   { id: 'communities', labelTa: 'குழுக்கள்', labelEn: 'Communities', icon: MessageSquare },
+  { id: 'chat', labelTa: 'உரையாடல்', labelEn: 'Chat & DPDP', icon: MessageCircle },
   { id: 'schemes', labelTa: 'திட்டங்கள்', labelEn: 'Schemes', icon: FileText },
   { id: 'grievances', labelTa: 'குறைதீர்ப்பு', labelEn: 'Grievances', icon: Scale },
   { id: 'architecture', labelTa: 'வடிவமைப்பு', labelEn: 'SDLC & Docs', icon: Layers },
@@ -127,7 +129,7 @@ export function Navbar() {
         aria-label="Mobile Navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white md:hidden"
       >
-        <div className="grid grid-cols-6 gap-0.5 px-1 py-1.5">
+        <div className="grid grid-cols-7 gap-0.5 px-1 py-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;

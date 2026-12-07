@@ -9,6 +9,9 @@ const DirectoryModule = lazy(() =>
 const CommunitiesModule = lazy(() =>
   import('./features/communities/CommunitiesModule').then((m) => ({ default: m.CommunitiesModule }))
 );
+const ChatPrivacyModule = lazy(() =>
+  import('./features/chat/ChatPrivacyModule').then((m) => ({ default: m.ChatPrivacyModule }))
+);
 const SchemesModule = lazy(() =>
   import('./features/schemes/SchemesModule').then((m) => ({ default: m.SchemesModule }))
 );
@@ -39,6 +42,7 @@ function Shell() {
           {tab === 'home' && <HomeModule />}
           {tab === 'directory' && <DirectoryModule />}
           {tab === 'communities' && <CommunitiesModule />}
+          {tab === 'chat' && <ChatPrivacyModule />}
           {tab === 'schemes' && <SchemesModule />}
           {tab === 'grievances' && <GrievancesModule />}
           {tab === 'architecture' && <ArchitectureModule />}
