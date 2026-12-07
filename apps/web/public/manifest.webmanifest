@@ -1,0 +1,16 @@
+{
+  "name": "Uzhavar Uravu | உழவர் உறவு",
+  "short_name": "உழவர் உறவு",
+  "description": "Tamil Nadu Integrated Farmers Network & Agricultural Intelligence PWA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#881337",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

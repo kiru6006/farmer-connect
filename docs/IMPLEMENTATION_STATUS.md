@@ -1,0 +1,44 @@
+# Uzhavar Uravu | உழவர் உறவு — Implementation Status & Release Tracker
+
+> **Canonical Sources**: [farmer-brd.md](../farmer-brd.md) · [Farmer-BRD-v1.0.md](../Farmer-BRD-v1.0.md)  
+> **Architecture Docs**: [01-implementation-plan-and-ai-sdlc.md](./01-implementation-plan-and-ai-sdlc.md) · [02-high-level-design.md](./02-high-level-design.md) · [03-low-level-design.md](./03-low-level-design.md)  
+> **Live GitHub Pages App**: https://kiru6006.github.io/farmer-connect/  
+> **Last Updated**: 2026-12-08
+
+---
+
+## 1. Release & Work Package Status Matrix
+
+| Release / WP | Scope | Status | Evidence / Notes |
+|---|---|---|---|
+| **R0 — Architecture & Plan** | Consolidated Implementation Plan, AI-SDLC, HLD (C4), LLD (PostgreSQL DDL, REST/WS Contracts, State Machines), Stack & Color Theme Lock (`mla-portfolio` parity) | **DONE** | `docs/01-*`, `docs/02-*`, `docs/03-*` |
+| **R0 — GitHub Pages Interactive PWA** | React 19 + TS + Vite 6 + Tailwind v4 + Lucide + Recharts bilingual (`ta`/`en`) PWA with `mla-portfolio` Crimson/Rose (`#881337`) + Slate/Amber/Emerald/Teal theme, deterministic scheme matcher, loss estimator, directory, communities, grievances & architecture explorer | **DONE** | `apps/web/`, `.github/workflows/deploy-pages.yml` |
+| **R1 — Backend Pilot MVP** | FastAPI modular monolith (`identity`, `consent`, `geography`, `farmer`, `community`, `messaging`, `welfare`, `grievance`), PostgreSQL 16 + PostGIS + Redis, Alembic migrations | **PLANNED (Next)** | Schema & API contracts locked in `docs/03-low-level-design.md` |
+| **R2 — Relief, Grievance & Mutual Aid** | Full SLA escalation worker, masked telephony, mutual assistance board, moderation queue, voice-guided Tamil onboarding | **PLANNED** | Gated on R1 pilot exit criteria |
+| **R3 — FPO Commerce Wedge** | FPO-lot listings (no payment), buyer requirements, verified seller badge, nursery/seed licence fields, water/farm logs | **PLANNED** | Gated on 20 verified FPOs |
+| **R4 — Mobile Wrapper & Tamil RAG AI** | Capacitor mobile apps, FCM push, `pgvector` grounded Tamil voice assistant, livestock full register | **PLANNED** | Gated on 200-question Tamil gold eval ≥90% |
+| **R5 — Multi-State Expansion** | State-scoped config, Telugu & Kannada language packs, multi-state scheme packs | **PLANNED** | Partner trigger |
+
+---
+
+## 2. Pre-Pilot Legal & Governance Checklist (DPDP Act 2023)
+
+- [ ] Partner MoU signed for Dharmapuri & Krishnagiri pilot blocks (data controller & moderator stipend roles)
+- [ ] Bilingual Privacy Notice (Tamil & English) approved by legal counsel
+- [ ] Granular consent flows & withdrawal SLA reviewed
+- [ ] Grievance Officer appointed and contact published
+- [ ] Data Protection Impact Assessment (DPIA) completed and signed
+- [ ] TRAI DLT sender ID and OTP/alert SMS templates registered
+- [ ] Terms of Use with explicit "Not a government portal / Not official approval" disclaimer published
+
+---
+
+## 3. Blocked / External Official Data Dependencies (Never Fabricated)
+
+| Dependency | Status | Policy / Fallback |
+|---|---|---|
+| **AGMARKNET via `data.gov.in` API Key** | **PENDING REGISTRATION** | Demo UI displays synthetic sample prices clearly tagged as demo data; production requires official API key with mandatory source & arrival date display |
+| **TNAU / DAMU Block Agromet Bulletins** | **PENDING PARTNER ACCESS** | Adapter supports scheduled fetch or audited manual partner upload |
+| **LGD Official Geo Master Export** | **PENDING SYNC** | Pilot seed covers sample Dharmapuri & Krishnagiri blocks; production requires verified LGD crosswalk |
+| **Bhashini (MeitY) Tamil ASR/TTS/MT API** | **PENDING QUOTA APPROVAL** | Behind translation/speech adapter; evaluate quality on Tamil agri glossary before R4 |
+| **TN Agrisnet / GO Scheme Corpus** | **PENDING EDITORIAL CURATION** | Zero unverified schemes published; two-step Editor→Verifier gate mandatory |

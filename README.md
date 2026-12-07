@@ -1,0 +1,32 @@
+# Uzhavar Uravu | உழவர் உறவு
+
+**Tamil Nadu Integrated Farmers Network & Agricultural Intelligence Platform**
+
+- **Live Web App (GitHub Pages)**: https://kiru6006.github.io/farmer-connect/
+- **Stack**: React 19 + TypeScript + Vite 6 + Tailwind CSS v4 + Lucide React + Recharts (360px Mobile-First Bilingual PWA) · Python 3.12 FastAPI + PostgreSQL 16 + PostGIS + Redis
+- **Design System**: Aligned with `mla-portfolio` — Deep Crimson/Rose (`#881337` / `rose-900`), Slate (`slate-50`/`slate-900`), Amber (`amber-100`/`amber-900`), Emerald (`emerald-700`), Teal (`teal-700`), and `Noto Sans Tamil` + `Inter`
+
+## Documentation Map (`docs/` & BRDs)
+
+| File | Purpose |
+|---|---|
+| [farmer-brd.md](./farmer-brd.md) | 12-Domain Integrated Farmers Ecosystem BRD & FRS |
+| [Farmer-BRD-v1.0.md](./Farmer-BRD-v1.0.md) | Release-Gated Pilot BRD v1.0 (R0–R5, DPDP, Guardrails, Antigravity Build Kit) |
+| [docs/01-implementation-plan-and-ai-sdlc.md](./docs/01-implementation-plan-and-ai-sdlc.md) | Master Implementation Plan, ADRs, Tech Stack/Theme Lock & AI-SDLC |
+| [docs/02-high-level-design.md](./docs/02-high-level-design.md) | High-Level Design (C4 Context/Container, Trust Graph, Deterministic Rules, AI Gateway, DPDP Security) |
+| [docs/03-low-level-design.md](./docs/03-low-level-design.md) | Low-Level Design (PostgreSQL/PostGIS DDL, State Machines, REST/WS Contracts, React 19 Architecture) |
+| [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Release Tracker (R0–R5), Legal Checklist & External Data Dependencies |
+
+## Quick Start
+
+```bash
+# Frontend (React 19 Bilingual PWA)
+cd apps/web && npm install && npm run dev
+
+# Build & Test
+cd apps/web && npm test && npm run build
+```
+
+## GitHub Pages Deployment
+
+Pushing to `main` automatically runs [.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml) to test, build, and deploy `apps/web/dist` to GitHub Pages.
