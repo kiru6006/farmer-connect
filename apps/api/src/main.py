@@ -8,12 +8,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src.core.store import hash_phone, store, utc_now
+from src.modules.r2_router import router as r2_router
 
 app = FastAPI(
     title="Uzhavar Uravu (TN-IFN) API",
-    version="0.1.0",
+    version="0.2.0",
     description="Tamil Nadu Integrated Farmers Network — FastAPI Modular Monolith",
 )
+app.include_router(r2_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -155,6 +155,58 @@ export function GrievancesModule() {
           ⚠ {lang === 'ta' ? estimate.disclaimerTa : estimate.disclaimerEn}
         </p>
       </section>
+
+      {/* R2 Mutual Assistance Board (100% Free Farmer-to-Farmer Exchange) */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              {lang === 'ta' ? 'இலவச பரஸ்பர உதவிப் பலகை (Mutual Assistance)' : 'Free Farmer Mutual Assistance Board (R2)'}
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              {lang === 'ta'
+                ? 'விதைகள், கருவிகள், பசுந்தீவனம் மற்றும் உழைப்புப் பகிர்வு — கட்டணமில்லா சேவை.'
+                : 'Zero-fee exchange of traditional seeds, sprayers, fodder, and seasonal mutual aid.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
+          >
+            {lang === 'ta' ? 'மனு அச்சிடு (PDF)' : 'Print Petition (PDF)'}
+          </button>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+            <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
+              {lang === 'ta' ? 'இலவச உதவி வழங்கல்' : 'FREE OFFER'}
+            </span>
+            <p className="mt-1.5 text-xs font-bold text-slate-900">
+              {lang === 'ta'
+                ? 'பாரம்பரிய ராகி விதைகள் (15 கிலோ) — பெரும்பாலை, பென்னாகரம்'
+                : 'Traditional Ragi Seeds (15 kg) — Perumbalai, Pennagaram'}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              {lang === 'ta' ? 'விதை பரிமாற்றத்திற்கு மட்டும் · வட்டார சரிபார்ப்பு V2' : 'Seed exchange only · Block Verified V2'}
+            </p>
+          </div>
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+            <span className="rounded-full bg-amber-700 px-2 py-0.5 text-[10px] font-bold text-white">
+              {lang === 'ta' ? 'உதவி தேவை' : 'HELP REQUEST'}
+            </span>
+            <p className="mt-1.5 text-xs font-bold text-slate-900">
+              {lang === 'ta'
+                ? '4 கறவை மாடுகளுக்கு பசுந்தீவனம் தேவை — ஓசூர் வட்டாரம்'
+                : 'Green Fodder Needed for 4 Dairy Cows — Hosur Block'}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              {lang === 'ta' ? 'உடனடி தேவை · கால்நடை குழுவுடன் இணைக்கப்பட்டது' : 'Urgent · Linked with Livestock Group'}
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
