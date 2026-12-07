@@ -1,6 +1,14 @@
 export type Lang = 'ta' | 'en';
 
-export type PortalTab = 'home' | 'directory' | 'communities' | 'chat' | 'schemes' | 'grievances' | 'architecture';
+export type PortalTab =
+  | 'home'
+  | 'directory'
+  | 'communities'
+  | 'chat'
+  | 'schemes'
+  | 'grievances'
+  | 'market'
+  | 'architecture';
 
 export type DistrictKey = 'ALL' | 'DHARMAPURI' | 'KRISHNAGIRI';
 

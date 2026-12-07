@@ -18,6 +18,9 @@ const SchemesModule = lazy(() =>
 const GrievancesModule = lazy(() =>
   import('./features/grievances/GrievancesModule').then((m) => ({ default: m.GrievancesModule }))
 );
+const MarketplaceWaterModule = lazy(() =>
+  import('./features/marketplace/MarketplaceWaterModule').then((m) => ({ default: m.MarketplaceWaterModule }))
+);
 const ArchitectureModule = lazy(() =>
   import('./features/architecture/ArchitectureModule').then((m) => ({ default: m.ArchitectureModule }))
 );
@@ -45,6 +48,7 @@ function Shell() {
           {tab === 'chat' && <ChatPrivacyModule />}
           {tab === 'schemes' && <SchemesModule />}
           {tab === 'grievances' && <GrievancesModule />}
+          {tab === 'market' && <MarketplaceWaterModule />}
           {tab === 'architecture' && <ArchitectureModule />}
         </Suspense>
       </main>

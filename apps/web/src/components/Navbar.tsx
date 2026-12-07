@@ -5,6 +5,7 @@ import {
   MapPin,
   MessageCircle,
   MessageSquare,
+  Package,
   Scale,
   Users,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ const NAV_ITEMS: Array<{ id: PortalTab; labelTa: string; labelEn: string; icon: 
   { id: 'chat', labelTa: 'உரையாடல்', labelEn: 'Chat & DPDP', icon: MessageCircle },
   { id: 'schemes', labelTa: 'திட்டங்கள்', labelEn: 'Schemes', icon: FileText },
   { id: 'grievances', labelTa: 'குறைதீர்ப்பு', labelEn: 'Grievances', icon: Scale },
+  { id: 'market', labelTa: 'FPO & நீர்', labelEn: 'FPO & Water', icon: Package },
   { id: 'architecture', labelTa: 'வடிவமைப்பு', labelEn: 'SDLC & Docs', icon: Layers },
 ];
 
@@ -129,7 +131,7 @@ export function Navbar() {
         aria-label="Mobile Navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white md:hidden"
       >
-        <div className="grid grid-cols-7 gap-0.5 px-1 py-1.5">
+        <div className="flex items-center justify-around overflow-x-auto gap-0.5 px-1 py-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
