@@ -21,6 +21,9 @@ const GrievancesModule = lazy(() =>
 const MarketplaceWaterModule = lazy(() =>
   import('./features/marketplace/MarketplaceWaterModule').then((m) => ({ default: m.MarketplaceWaterModule }))
 );
+const AiLivestockModule = lazy(() =>
+  import('./features/ai-livestock/AiLivestockModule').then((m) => ({ default: m.AiLivestockModule }))
+);
 const ArchitectureModule = lazy(() =>
   import('./features/architecture/ArchitectureModule').then((m) => ({ default: m.ArchitectureModule }))
 );
@@ -49,6 +52,7 @@ function Shell() {
           {tab === 'schemes' && <SchemesModule />}
           {tab === 'grievances' && <GrievancesModule />}
           {tab === 'market' && <MarketplaceWaterModule />}
+          {tab === 'ai' && <AiLivestockModule />}
           {tab === 'architecture' && <ArchitectureModule />}
         </Suspense>
       </main>

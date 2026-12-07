@@ -1,4 +1,5 @@
 import {
+  Bot,
   FileText,
   Home,
   Layers,
@@ -20,6 +21,7 @@ const NAV_ITEMS: Array<{ id: PortalTab; labelTa: string; labelEn: string; icon: 
   { id: 'schemes', labelTa: 'திட்டங்கள்', labelEn: 'Schemes', icon: FileText },
   { id: 'grievances', labelTa: 'குறைதீர்ப்பு', labelEn: 'Grievances', icon: Scale },
   { id: 'market', labelTa: 'FPO & நீர்', labelEn: 'FPO & Water', icon: Package },
+  { id: 'ai', labelTa: 'உழவர் AI', labelEn: 'AI & Livestock', icon: Bot },
   { id: 'architecture', labelTa: 'வடிவமைப்பு', labelEn: 'SDLC & Docs', icon: Layers },
 ];
 

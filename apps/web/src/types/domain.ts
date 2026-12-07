@@ -8,6 +8,7 @@ export type PortalTab =
   | 'schemes'
   | 'grievances'
   | 'market'
+  | 'ai'
   | 'architecture';
 
 export type DistrictKey = 'ALL' | 'DHARMAPURI' | 'KRISHNAGIRI';
