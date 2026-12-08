@@ -1,5 +1,6 @@
 import {
   Bot,
+  Briefcase,
   FileText,
   Home,
   Layers,
@@ -10,11 +11,13 @@ import {
   Scale,
   Users,
 } from 'lucide-react';
+import { DHARMAPURI_CONSTITUENCIES } from '../data/employmentMaster';
 import { useAppStore } from '../store/useAppStore';
-import type { DistrictKey, PortalTab, RoleKey } from '../types/domain';
+import type { ConstituencyKey, DistrictKey, PortalTab, RoleKey } from '../types/domain';
 
 const NAV_ITEMS: Array<{ id: PortalTab; labelTa: string; labelEn: string; icon: typeof Home }> = [
   { id: 'home', labelTa: 'என் பண்ணை', labelEn: 'Farm Home', icon: Home },
+  { id: 'employment', labelTa: 'வேலைவாய்ப்பு', labelEn: 'Employment', icon: Briefcase },
   { id: 'directory', labelTa: 'உழவர் அடைவு', labelEn: 'Directory', icon: Users },
   { id: 'communities', labelTa: 'குழுக்கள்', labelEn: 'Communities', icon: MessageSquare },
   { id: 'chat', labelTa: 'உரையாடல்', labelEn: 'Chat & DPDP', icon: MessageCircle },
@@ -26,7 +29,7 @@ const NAV_ITEMS: Array<{ id: PortalTab; labelTa: string; labelEn: string; icon: 
 ];
 
 export function Navbar() {
-  const { lang, setLang, tab, setTab, district, setDistrict, role, setRole } = useAppStore();
+  const { lang, setLang, tab, setTab, district, setDistrict, constituency, setConstituency, role, setRole } = useAppStore();
 
   return (
     <>
@@ -70,26 +73,43 @@ export function Navbar() {
               onChange={(e) => setRole(e.target.value as RoleKey)}
               className="rounded-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-[11px] font-bold text-slate-800 max-w-[130px] sm:max-w-none"
             >
-              <option value="FARMER">{lang === 'ta' ? 'விவசாயி' : 'Farmer'}</option>
+              <option value="FARMER">{lang === 'ta' ? 'விவசாயி / வேலை தேடுவோர்' : 'Farmer / Job Seeker'}</option>
+              <option value="EMPLOYER_VERIFIED">{lang === 'ta' ? 'சரிபார்க்கப்பட்ட வேலையளிப்போர்' : 'Verified Employer'}</option>
               <option value="FPO_SECRETARY">{lang === 'ta' ? 'FPO செயலாளர்' : 'FPO Secretary'}</option>
               <option value="BLOCK_MOD">{lang === 'ta' ? 'வட்டார ஒருங்கிணைப்பாளர்' : 'Block Moderator'}</option>
+              <option value="MLA">{lang === 'ta' ? 'MLA / தொகுதி கண்காணிப்பு' : 'MLA Office'}</option>
               <option value="SCHEME_VERIFIER">{lang === 'ta' ? 'திட்ட சரிபார்ப்பாளர்' : 'Scheme Verifier'}</option>
             </select>
 
-            {/* District Selector — matches mla-portfolio rose-800 pill */}
+            {/* Dharmapuri 5-AC Constituency Selector */}
             <div className="inline-flex items-center gap-1 rounded-xl border-2 border-rose-800 bg-rose-50 px-2 py-1">
               <MapPin className="h-3.5 w-3.5 text-rose-900 shrink-0" />
               <select
-                aria-label="Pilot District Scope"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value as DistrictKey)}
+                aria-label="Dharmapuri Constituency Scope"
+                value={constituency}
+                onChange={(e) => setConstituency(e.target.value as ConstituencyKey)}
                 className="bg-transparent text-xs font-bold text-rose-950 focus:outline-none"
               >
-                <option value="ALL">{lang === 'ta' ? 'அனைத்து மாவட்டங்கள்' : 'All Pilot Districts'}</option>
-                <option value="DHARMAPURI">{lang === 'ta' ? 'தருமபுரி' : 'Dharmapuri'}</option>
-                <option value="KRISHNAGIRI">{lang === 'ta' ? 'கிருஷ்ணகிரி' : 'Krishnagiri'}</option>
+                <option value="ALL">{lang === 'ta' ? 'தருமபுரி (5 தொகுதிகள்)' : 'Dharmapuri (All 5 ACs)'}</option>
+                {DHARMAPURI_CONSTITUENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {lang === 'ta' ? c.nameTa : c.nameEn}
+                  </option>
+                ))}
               </select>
             </div>
+
+            {/* District Filter */}
+            <select
+              aria-label="Pilot District Scope"
+              value={district}
+              onChange={(e) => setDistrict(e.target.value as DistrictKey)}
+              className="hidden lg:block rounded-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700"
+            >
+              <option value="ALL">{lang === 'ta' ? 'அனைத்து மாவட்டங்கள்' : 'All Districts'}</option>
+              <option value="DHARMAPURI">{lang === 'ta' ? 'தருமபுரி' : 'Dharmapuri'}</option>
+              <option value="KRISHNAGIRI">{lang === 'ta' ? 'கிருஷ்ணகிரி' : 'Krishnagiri'}</option>
+            </select>
 
             {/* Bilingual Toggle */}
             <button

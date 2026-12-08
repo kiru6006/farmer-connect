@@ -2,6 +2,11 @@ import { lazy, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
 import { HomeModule } from './features/home/HomeModule';
 import { AppProvider, useAppStore } from './store/useAppStore';
+import { EmploymentProvider } from './store/useEmploymentStore';
+
+const EmploymentModule = lazy(() =>
+  import('./features/employment/EmploymentModule').then((m) => ({ default: m.EmploymentModule }))
+);
 
 const DirectoryModule = lazy(() =>
   import('./features/directory/DirectoryModule').then((m) => ({ default: m.DirectoryModule }))
@@ -29,13 +34,13 @@ const ArchitectureModule = lazy(() =>
 );
 
 function Shell() {
-  const { tab, district, role } = useAppStore();
+  const { tab, district, constituency, role } = useAppStore();
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col overflow-x-hidden">
       <Navbar />
       <main
-        key={`${district}-${role}`}
+        key={`${district}-${constituency}-${role}`}
         className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-8"
       >
         <Suspense
@@ -46,6 +51,7 @@ function Shell() {
           }
         >
           {tab === 'home' && <HomeModule />}
+          {tab === 'employment' && <EmploymentModule />}
           {tab === 'directory' && <DirectoryModule />}
           {tab === 'communities' && <CommunitiesModule />}
           {tab === 'chat' && <ChatPrivacyModule />}
@@ -66,7 +72,9 @@ function Shell() {
 export default function App() {
   return (
     <AppProvider>
-      <Shell />
+      <EmploymentProvider>
+        <Shell />
+      </EmploymentProvider>
     </AppProvider>
   );
 }
