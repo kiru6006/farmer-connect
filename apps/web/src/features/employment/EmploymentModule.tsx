@@ -9,8 +9,9 @@ import {
 } from '../../data/employmentMaster';
 import { useAppStore } from '../../store/useAppStore';
 import { useEmploymentStore, type LocationScope } from '../../store/useEmploymentStore';
+import { JobsSearchPanel, ModerationPanel, TalentAndGroupsPanel } from './EmploymentPanels';
 
-type SubView = 'need_job' | 'have_job';
+type SubView = 'need_job' | 'have_job' | 'search_jobs' | 'talent_groups' | 'moderation';
 
 export function EmploymentModule() {
   const { lang, constituency } = useAppStore();
@@ -253,6 +254,28 @@ export function EmploymentModule() {
                 : 'Register as employer/FPO/SHG/business and post verified local, district, interstate, or remote vacancies.'}
             </p>
           </button>
+        </div>
+
+        {/* Secondary Workflow Bar */}
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
+          {(
+            [
+              ['search_jobs', 'பணியிடத் தேடல் & விண்ணப்பம்', 'Search & Apply Jobs'],
+              ['talent_groups', 'திறன் தேடல் & குழு ஒதுக்கீடு', 'Consented Talent & Worker Groups'],
+              ['moderation', 'சரிபார்ப்பு & புகார் மையம்', 'Verification & Fraud Moderation'],
+            ] as const
+          ).map(([id, ta, en]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setView(id)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                view === id ? 'bg-rose-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-900'
+              }`}
+            >
+              {lang === 'ta' ? ta : en}
+            </button>
+          ))}
         </div>
 
         {banner && (
@@ -505,6 +528,9 @@ export function EmploymentModule() {
           </form>
         </div>
       )}
+      {view === 'search_jobs' && <JobsSearchPanel />}
+      {view === 'talent_groups' && <TalentAndGroupsPanel />}
+      {view === 'moderation' && <ModerationPanel />}
     </div>
   );
 }
