@@ -10,8 +10,9 @@ import {
 import { useAppStore } from '../../store/useAppStore';
 import { useEmploymentStore, type LocationScope } from '../../store/useEmploymentStore';
 import { JobsSearchPanel, ModerationPanel, TalentAndGroupsPanel } from './EmploymentPanels';
+import { MlaEmploymentDashboard } from './MlaEmploymentDashboard';
 
-type SubView = 'need_job' | 'have_job' | 'search_jobs' | 'talent_groups' | 'moderation';
+type SubView = 'need_job' | 'have_job' | 'search_jobs' | 'talent_groups' | 'moderation' | 'mla_dashboard';
 
 export function EmploymentModule() {
   const { lang, constituency } = useAppStore();
@@ -263,6 +264,7 @@ export function EmploymentModule() {
               ['search_jobs', 'பணியிடத் தேடல் & விண்ணப்பம்', 'Search & Apply Jobs'],
               ['talent_groups', 'திறன் தேடல் & குழு ஒதுக்கீடு', 'Consented Talent & Worker Groups'],
               ['moderation', 'சரிபார்ப்பு & புகார் மையம்', 'Verification & Fraud Moderation'],
+              ['mla_dashboard', 'MLA வேலைவாய்ப்பு டாஷ்போர்டு', 'MLA Employment Dashboard'],
             ] as const
           ).map(([id, ta, en]) => (
             <button
@@ -531,6 +533,7 @@ export function EmploymentModule() {
       {view === 'search_jobs' && <JobsSearchPanel />}
       {view === 'talent_groups' && <TalentAndGroupsPanel />}
       {view === 'moderation' && <ModerationPanel />}
+      {view === 'mla_dashboard' && <MlaEmploymentDashboard />}
     </div>
   );
 }
