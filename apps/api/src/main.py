@@ -12,16 +12,18 @@ from src.modules.r2_router import router as r2_router
 from src.modules.r3_router import router as r3_router
 from src.modules.r4_router import router as r4_router
 from src.modules.r5_router import router as r5_router
+from src.modules.employment_router import router as employment_router
 
 app = FastAPI(
     title="Uzhavar Uravu (TN-IFN) API",
-    version="1.0.0",
-    description="Tamil Nadu Integrated Farmers Network — FastAPI Modular Monolith (R0–R5)",
+    version="3.1.0",
+    description="Tamil Nadu Integrated Farmers Network & Employment Connect — FastAPI Modular Monolith",
 )
 app.include_router(r2_router)
 app.include_router(r3_router)
 app.include_router(r4_router)
 app.include_router(r5_router)
+app.include_router(employment_router)
 
 app.add_middleware(
     CORSMiddleware,
