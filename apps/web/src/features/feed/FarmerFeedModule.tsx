@@ -83,6 +83,7 @@ export function FarmerFeedModule() {
     setLocationScope,
     globalSearch,
     setAiModalOpen,
+    pushNotification,
   } = useAppStore();
 
   const { posts, vehicles, queries, addPost, interactPost, askQuestion } = useExchangeStore();
@@ -159,6 +160,12 @@ export function FarmerFeedModule() {
       );
     }
     addPost(draftToPostPayload(draft, 'PUBLISHED', lang === 'ta' ? 'நீங்கள்' : 'You'));
+    pushNotification({
+      titleTa: `புதிய பதிவு வெளியிடப்பட்டது: ${draft.title.trim()}`,
+      titleEn: `New post published: ${draft.title.trim()}`,
+      targetSection: 'feed',
+      targetSubView: 'all',
+    });
     setToast(lang === 'ta' ? 'உங்கள் பதிவு விவசாயிகள் ஊட்டத்தில் வெளியிடப்பட்டது!' : 'Post published to Farmer Community Feed!');
   };
 

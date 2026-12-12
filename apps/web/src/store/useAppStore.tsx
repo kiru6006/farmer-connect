@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { newId } from '../lib/id';
 import { resolveLegacyTab } from '../lib/navigationMap';
 import type {
   ConstituencyKey,
@@ -70,6 +71,7 @@ interface AppContextValue {
   setGlobalSearch: (q: string) => void;
   notifications: AppNotification[];
   markNotificationRead: (id: string) => void;
+  pushNotification: (input: Omit<AppNotification, 'id' | 'read' | 'time'>) => void;
   aiModalOpen: boolean;
   setAiModalOpen: (open: boolean) => void;
 }
@@ -103,6 +105,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
+  const pushNotification: AppContextValue['pushNotification'] = (input) => {
+    setNotifications((prev) => [
+      { ...input, id: newId('N'), read: false, time: 'Just now' },
+      ...prev.slice(0, 19),
+    ]);
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -125,6 +134,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setGlobalSearch,
         notifications,
         markNotificationRead,
+        pushNotification,
         aiModalOpen,
         setAiModalOpen,
       }}
