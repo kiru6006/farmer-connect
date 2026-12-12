@@ -201,7 +201,7 @@
     {
       "code": "581",
       "nameEn": "Perambalur",
-      "nameTa": "நீலகிரி",
+      "nameTa": "பெரம்பலூர்",
       "talukCount": 4,
       "counts": {
         "village_panchayat": 153,
@@ -212,7 +212,7 @@
     {
       "code": "582",
       "nameEn": "Pudukkottai",
-      "nameTa": "பெரம்பலூர்",
+      "nameTa": "புதுக்கோட்டை",
       "talukCount": 12,
       "counts": {
         "village_panchayat": 768,
@@ -223,7 +223,7 @@
     {
       "code": "583",
       "nameEn": "Ramanathapuram",
-      "nameTa": "புதுக்கோட்டை",
+      "nameTa": "ராமநாதபுரம்",
       "talukCount": 9,
       "counts": {
         "village_panchayat": 403,
@@ -245,7 +245,7 @@
     {
       "code": "584",
       "nameEn": "Salem",
-      "nameTa": "ராமநாதபுரம்",
+      "nameTa": "சேலம்",
       "talukCount": 14,
       "counts": {
         "village_panchayat": 595,
@@ -256,7 +256,7 @@
     {
       "code": "585",
       "nameEn": "Sivaganga",
-      "nameTa": "சேலம்",
+      "nameTa": "சிவகங்கை",
       "talukCount": 9,
       "counts": {
         "village_panchayat": 518,
@@ -278,7 +278,7 @@
     {
       "code": "586",
       "nameEn": "Thanjavur",
-      "nameTa": "சிவகங்கை",
+      "nameTa": "தஞ்சாவூர்",
       "talukCount": 10,
       "counts": {
         "village_panchayat": 903,
@@ -289,7 +289,7 @@
     {
       "code": "587",
       "nameEn": "The Nilgiris",
-      "nameTa": "தஞ்சாவூர்",
+      "nameTa": "நீலகிரி",
       "talukCount": 6,
       "counts": {
         "village_panchayat": 105,
@@ -322,7 +322,7 @@
     {
       "code": "590",
       "nameEn": "Thiruvarur",
-      "nameTa": "திருவண்ணாமலை",
+      "nameTa": "திருவாரூர்",
       "talukCount": 9,
       "counts": {
         "village_panchayat": 572,
@@ -388,7 +388,7 @@
     {
       "code": "593",
       "nameEn": "Tiruvannamalai",
-      "nameTa": "திருவாரூர்",
+      "nameTa": "திருவண்ணாமலை",
       "talukCount": 12,
       "counts": {
         "village_panchayat": 1062,

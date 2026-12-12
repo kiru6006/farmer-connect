@@ -30,24 +30,24 @@
 | `735` | Mayiladuthurai | மயிலாடுதுறை | 4 | 287 | 0 | 0 |
 | `579` | Nagapattinam | நாகப்பட்டினம் | 4 | 236 | 2 | 3 |
 | `580` | Namakkal | நாமக்கல் | 8 | 457 | 10 | 22 |
-| `581` | Perambalur | நீலகிரி | 4 | 153 | 0 | 13 |
-| `582` | Pudukkottai | பெரம்பலூர் | 12 | 768 | 6 | 6 |
-| `583` | Ramanathapuram | புதுக்கோட்டை | 9 | 403 | 6 | 0 |
+| `581` | Perambalur | பெரம்பலூர் | 4 | 153 | 0 | 13 |
+| `582` | Pudukkottai | புதுக்கோட்டை | 12 | 768 | 6 | 6 |
+| `583` | Ramanathapuram | ராமநாதபுரம் | 9 | 403 | 6 | 0 |
 | `731` | Ranipet | ராணிப்பேட்டை | 6 | 336 | 8 | 13 |
-| `584` | Salem | ராமநாதபுரம் | 14 | 595 | 30 | 75 |
-| `585` | Sivaganga | சேலம் | 9 | 518 | 1 | 2 |
+| `584` | Salem | சேலம் | 14 | 595 | 30 | 75 |
+| `585` | Sivaganga | சிவகங்கை | 9 | 518 | 1 | 2 |
 | `733` | Tenkasi | தென்காசி | 8 | 260 | 4 | 13 |
-| `586` | Thanjavur | சிவகங்கை | 10 | 903 | 9 | 0 |
-| `587` | The Nilgiris | தஞ்சாவூர் | 6 | 105 | 2 | 2 |
+| `586` | Thanjavur | தஞ்சாவூர் | 10 | 903 | 9 | 0 |
+| `587` | The Nilgiris | நீலகிரி | 6 | 105 | 2 | 2 |
 | `588` | Theni | தேனி | 5 | 115 | 0 | 14 |
 | `589` | Thiruvallur | திருவள்ளூர் | 9 | 774 | 26 | 10 |
-| `590` | Thiruvarur | திருவண்ணாமலை | 9 | 572 | 1 | 3 |
+| `590` | Thiruvarur | திருவாரூர் | 9 | 572 | 1 | 3 |
 | `594` | Thoothukkudi | தூத்துக்குடி | 10 | 478 | 13 | 3 |
 | `591` | Tiruchirappalli | திருச்சிராப்பள்ளி | 11 | 511 | 10 | 37 |
 | `592` | Tirunelveli | திருநெல்வேலி | 8 | 370 | 5 | 4 |
 | `732` | Tirupathur | திருப்பத்தூர் | 4 | 205 | 9 | 37 |
 | `634` | Tiruppur | திருப்பூர் | 9 | 338 | 19 | 1 |
-| `593` | Tiruvannamalai | திருவாரூர் | 12 | 1062 | 8 | 55 |
+| `593` | Tiruvannamalai | திருவண்ணாமலை | 12 | 1062 | 8 | 55 |
 | `595` | Vellore | வேலூர் | 6 | 327 | 12 | 52 |
 | `596` | Viluppuram | விழுப்புரம் | 9 | 935 | 1 | 30 |
 | `597` | Virudhunagar | விருதுநகர் | 10 | 583 | 27 | 14 |
@@ -71,24 +71,24 @@
 - **Mayiladuthurai (மயிலாடுதுறை) [4]:** Kuthalam (`5797`), Mayiladuthurai (`5796`), Sirkali (`5795`), Tharangambadi (`5798`)
 - **Nagapattinam (நாகப்பட்டினம்) [4]:** Kilvelur (`5800`), Nagapattinam (`5799`), Thirukkuvalai (`5801`), Vedaranyam (`5802`)
 - **Namakkal (நாமக்கல்) [8]:** Kolli Hills (`6625`), Kumarapalayam (`6634`), Mohanur (`6635`), Namakkal (`5747`), Paramathi-Velur (`5748`), Rasipuram (`5746`), Sendamangalam (`6632`), Tiruchengode (`5745`)
-- **Perambalur (நீலகிரி) [4]:** Alathur (`5951`), Kunnam (`5976`), Perambalur (`5973`), Veppanthattai (`5974`)
-- **Pudukkottai (பெரம்பலூர்) [12]:** Alangudi (`5824`), Aranthangi (`5826`), Avudayarkoil (`5828`), Gandarvakkottai (`5820`), Iluppur (`5818`), Karambakudi (`5825`), Kulathur (`5819`), Manamelkudi (`5827`), Ponnamaravathi (`5823`), Pudukkottai (`5821`), Thirumayam (`5822`), Viralimalai (`6614`)
-- **Ramanathapuram (புதுக்கோட்டை) [9]:** Kadaladi (`5859`), Kamuthi (`5858`), Kilakarai (`6654`), Mudukulathur (`5857`), Paramakudi (`5856`), Rajasingamangalam (`6653`), Ramanathapuram (`5860`), Rameswaram (`5861`), Tiruvadanai (`5855`)
+- **Perambalur (பெரம்பலூர்) [4]:** Alathur (`5951`), Kunnam (`5976`), Perambalur (`5973`), Veppanthattai (`5974`)
+- **Pudukkottai (புதுக்கோட்டை) [12]:** Alangudi (`5824`), Aranthangi (`5826`), Avudayarkoil (`5828`), Gandarvakkottai (`5820`), Iluppur (`5818`), Karambakudi (`5825`), Kulathur (`5819`), Manamelkudi (`5827`), Ponnamaravathi (`5823`), Pudukkottai (`5821`), Thirumayam (`5822`), Viralimalai (`6614`)
+- **Ramanathapuram (ராமநாதபுரம்) [9]:** Kadaladi (`5859`), Kamuthi (`5858`), Kilakarai (`6654`), Mudukulathur (`5857`), Paramakudi (`5856`), Rajasingamangalam (`6653`), Ramanathapuram (`5860`), Rameswaram (`5861`), Tiruvadanai (`5855`)
 - **Ranipet (ராணிப்பேட்டை) [6]:** Arakonam (`5715`), Arcot (`5716`), Kalavai (`7059`), Nemili (`6664`), Sholinghur (`7060`), Wallajah (`5714`)
-- **Salem (ராமநாதபுரம்) [14]:** Attur (`5743`), Edappadi (`5738`), Gangavalli (`5744`), Kadayampatti (`6619`), Mettur (`5736`), Omalur (`5737`), Pethanaickanpalayam (`6618`), Salem (`5740`), Salem South (`5970`), Salem West (`5971`), Sankari (`5739`), Thalaivasal (`7120`), Vazhapadi (`5742`), Yercaud (`5741`)
-- **Sivaganga (சேலம்) [9]:** Devakottai (`5831`), Ilayangudi (`5834`), Kalaiyarkoil (`6644`), Karaikkudi (`5830`), Manamadurai (`5833`), Singampunari (`5995`), Sivaganga (`5832`), Thiruppathur (`5829`), Thiruppuvanam (`5965`)
+- **Salem (சேலம்) [14]:** Attur (`5743`), Edappadi (`5738`), Gangavalli (`5744`), Kadayampatti (`6619`), Mettur (`5736`), Omalur (`5737`), Pethanaickanpalayam (`6618`), Salem (`5740`), Salem South (`5970`), Salem West (`5971`), Sankari (`5739`), Thalaivasal (`7120`), Vazhapadi (`5742`), Yercaud (`5741`)
+- **Sivaganga (சிவகங்கை) [9]:** Devakottai (`5831`), Ilayangudi (`5834`), Kalaiyarkoil (`6644`), Karaikkudi (`5830`), Manamadurai (`5833`), Singampunari (`5995`), Sivaganga (`5832`), Thiruppathur (`5829`), Thiruppuvanam (`5965`)
 - **Tenkasi (தென்காசி) [8]:** Alangulam (`5875`), Kadayanallur (`6639`), Sankarankoil (`5871`), Shenkottai (`5874`), Sivagiri (`5870`), Tenkasi (`5873`), Tiruvengadam (`6642`), Veerakeralamputhur (`5872`)
-- **Thanjavur (சிவகங்கை) [10]:** Budalur (`5966`), Kumbakonam (`5811`), Orathanadu (`5815`), Papanasam (`5812`), Pattukkottai (`5816`), Peravurani (`5817`), Thanjavur (`5814`), Thiruvaiyaru (`5813`), Thiruvidaimarudur (`5810`), Thiruvonam (`7406`)
-- **The Nilgiris (தஞ்சாவூர்) [6]:** Coonoor (`5758`), Gudalur (`5755`), Kotagiri (`5757`), Kundah (`5759`), Panthalur (`5754`), Udhagamandalam (`5756`)
+- **Thanjavur (தஞ்சாவூர்) [10]:** Budalur (`5966`), Kumbakonam (`5811`), Orathanadu (`5815`), Papanasam (`5812`), Pattukkottai (`5816`), Peravurani (`5817`), Thanjavur (`5814`), Thiruvaiyaru (`5813`), Thiruvidaimarudur (`5810`), Thiruvonam (`7406`)
+- **The Nilgiris (நீலகிரி) [6]:** Coonoor (`5758`), Gudalur (`5755`), Kotagiri (`5757`), Kundah (`5759`), Panthalur (`5754`), Udhagamandalam (`5756`)
 - **Theni (தேனி) [5]:** Andipatti (`5846`), Bodinayakanur (`5842`), Periyakulam (`5843`), Theni (`5844`), Uthamapalayam (`5845`)
 - **Thiruvallur (திருவள்ளூர்) [9]:** Avadi (`6621`), Gummidipoondi (`5693`), Pallipattu (`5697`), Ponneri (`5694`), Poonamallee (`5699`), R K Pet (`6674`), Thiruvallur (`5698`), Tiruttani (`5696`), Uthukkottai (`5695`)
-- **Thiruvarur (திருவண்ணாமலை) [9]:** Koothanallur (`6627`), Kudavasal (`5804`), Mannargudi (`5808`), Muthupettai (`7408`), Nannilam (`5805`), Needamangalam (`5807`), Thiruthuraipoondi (`5809`), Thiruvarur (`5806`), Valangaiman (`5803`)
+- **Thiruvarur (திருவாரூர்) [9]:** Koothanallur (`6627`), Kudavasal (`5804`), Mannargudi (`5808`), Muthupettai (`7408`), Nannilam (`5805`), Needamangalam (`5807`), Thiruthuraipoondi (`5809`), Thiruvarur (`5806`), Valangaiman (`5803`)
 - **Thoothukkudi (தூத்துக்குடி) [10]:** Eral (`6633`), Ettayapuram (`5863`), Kayathar (`6628`), Kovilpatti (`5862`), Ottapidaram (`5865`), Sathankulam (`5869`), Srivaikuntam (`5867`), Thoothukkudi (`5866`), Tiruchendur (`5868`), Vilathikulam (`5864`)
 - **Tiruchirappalli (திருச்சிராப்பள்ளி) [11]:** Lalgudi (`5777`), Manachanallur (`5776`), Manapparai (`5781`), Marungapuri (`5954`), Musiri (`5774`), Srirangam (`5778`), Thiruverumbur (`5780`), Thottiyam (`5773`), Thuraiyur (`5775`), Tiruchirappalli East (`6620`), Tiruchirappalli West (`5779`)
 - **Tirunelveli (திருநெல்வேலி) [8]:** Ambasamudram (`5878`), Cheranmahadevi (`6648`), Manur (`6647`), Nanguneri (`5879`), Palayamkottai (`5877`), Radhapuram (`5880`), Tirunelveli (`5876`), Tisayanvilai (`6649`)
 - **Tirupathur (திருப்பத்தூர்) [4]:** Ambur (`5719`), Natrampalli (`5963`), Tirupathur (`5720`), Vaniyambadi (`5718`)
 - **Tiruppur (திருப்பூர்) [9]:** Avinashi (`5903`), Dharapuram (`5902`), Kangeyam (`5901`), Madathukulam (`5907`), Palladam (`5905`), Tiruppurnorth (`5967`), Tiruppursouth (`5968`), Udumalaipettai (`5906`), Uthukuli (`6616`)
-- **Tiruvannamalai (திருவாரூர்) [12]:** Arani (`5721`), Chengam (`5725`), Chetpet (`6617`), Cheyyar (`5722`), Jamunamarathoor (`6631`), Kalasapakkam (`5959`), Kilpennathur (`6630`), Polur (`5724`), Thandrampet (`5726`), Tiruvannamalai (`5727`), Vandavasi (`5723`), Vembakkam (`6624`)
+- **Tiruvannamalai (திருவண்ணாமலை) [12]:** Arani (`5721`), Chengam (`5725`), Chetpet (`6617`), Cheyyar (`5722`), Jamunamarathoor (`6631`), Kalasapakkam (`5959`), Kilpennathur (`6630`), Polur (`5724`), Thandrampet (`5726`), Tiruvannamalai (`5727`), Vandavasi (`5723`), Vembakkam (`6624`)
 - **Vellore (வேலூர்) [6]:** Anaicut (`5964`), Gudiyatham (`5712`), K V Kuppam (`7052`), Katpadi (`5713`), Pernambut (`6663`), Vellore (`5717`)
 - **Viluppuram (விழுப்புரம்) [9]:** Gingee (`5728`), Kandachipuram (`6651`), Marakanam (`6650`), Melmalaiyanur (`6652`), Thiruvennainallur (`7053`), Tindivanam (`5729`), Vanur (`5730`), Vikravandi (`5978`), Viluppuram (`5731`)
 - **Virudhunagar (விருதுநகர்) [10]:** Aruppukkottai (`5853`), Kariapatti (`5851`), Rajapalayam (`5847`), Sattur (`5854`), Sivakasi (`5849`), Srivilliputhur (`5848`), Tiruchuli (`5852`), Vembakottai (`6640`), Virudhunagar (`5850`), Watrap (`6675`)

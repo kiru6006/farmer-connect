@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uzhavar-uravu-v2';
+const CACHE_NAME = 'uzhavar-uravu-v3';
 const STATIC_ASSETS = ['./icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

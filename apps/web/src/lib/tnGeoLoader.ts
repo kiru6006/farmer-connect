@@ -67,10 +67,28 @@ export interface LgdDistrictDetail {
 let summaryCache: LgdSummaryPayload | null = null;
 const districtCache = new Map<string, LgdDistrictDetail>();
 
+/**
+ * Resolve public data URLs safely on GitHub Pages even when visited without a trailing slash
+ * (e.g. https://kiru6006.github.io/farmer-connect vs https://kiru6006.github.io/farmer-connect/).
+ */
+export function resolveGeoAssetUrl(relPath: string): string {
+  const clean = relPath.replace(/^\/+/, '');
+  if (typeof window !== 'undefined') {
+    const pathname = window.location.pathname;
+    // If hosted under a repo subpath without trailing slash (no file extension), append '/'
+    const dirPath =
+      pathname.endsWith('/') || pathname.split('/').pop()?.includes('.')
+        ? pathname.slice(0, pathname.lastIndexOf('/') + 1)
+        : `${pathname}/`;
+    return `${window.location.origin}${dirPath}${clean}`;
+  }
+  return `./${clean}`;
+}
+
 export async function loadTnGeoSummary(): Promise<LgdSummaryPayload | null> {
   if (summaryCache) return summaryCache;
   try {
-    const res = await fetch('./data/tn-geo/summary.json');
+    const res = await fetch(resolveGeoAssetUrl('data/tn-geo/summary.json'));
     if (!res.ok) return null;
     summaryCache = (await res.json()) as LgdSummaryPayload;
     return summaryCache;
@@ -84,7 +102,7 @@ export async function loadTnDistrictLocalities(districtLgdCode: string): Promise
     return districtCache.get(districtLgdCode)!;
   }
   try {
-    const res = await fetch(`./data/tn-geo/districts/${districtLgdCode}.json`);
+    const res = await fetch(resolveGeoAssetUrl(`data/tn-geo/districts/${districtLgdCode}.json`));
     if (!res.ok) return null;
     const data = (await res.json()) as LgdDistrictDetail;
     districtCache.set(districtLgdCode, data);

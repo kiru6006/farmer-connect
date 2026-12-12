@@ -27,7 +27,8 @@ import {
 } from '../../components/CreatePostModal/postComposerConfig';
 import { renderSafeFormattedText } from '../../components/CreatePostModal/RichTextEditor';
 import { formatPostDateTime, LocationMapPreview } from '../../components/LocationMapPreview';
-import { createDefaultGeo, formatGeoSummary } from '../../data/tnGeoMaster';
+import { LocationSelector } from '../../components/LocationSelector';
+import { createDefaultGeo, formatGeoSummary, type GeoSelectionValue } from '../../data/tnGeoMaster';
 import { PILOT_COMMUNITIES, VERIFIED_SCHEMES } from '../../data/pilotData';
 import {
   parseFarmerVoiceTranscript,
@@ -101,6 +102,8 @@ export function FarmerFeedModule() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalCategory, setModalCategory] = useState<PostCategoryKey>('sell_produce');
   const [voicePrefillDraft, setVoicePrefillDraft] = useState<PostComposerDraft | null>(null);
+  const [showGeoFinder, setShowGeoFinder] = useState(false);
+  const [feedGeo, setFeedGeo] = useState<GeoSelectionValue>(() => createDefaultGeo(district));
 
   const openComposer = (category: PostCategoryKey) => {
     setVoicePrefillDraft(null);
@@ -398,10 +401,25 @@ export function FarmerFeedModule() {
             <h1 className="text-base sm:text-lg font-bold text-slate-900">
               விவசாயிகள் வலையமைப்பு | Farmer Community
             </h1>
-            <p className="text-xs text-slate-600 inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-rose-900" />
-              {district === 'KRISHNAGIRI' ? 'Krishnagiri · Hosur' : 'Dharmapuri · Nallampalli'}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 mt-0.5">
+              <p className="text-xs text-slate-600 inline-flex items-center gap-1 font-medium">
+                <MapPin className="h-3.5 w-3.5 text-rose-900" />
+                {formatGeoSummary(feedGeo, lang)}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowGeoFinder((v) => !v)}
+                className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+              >
+                {showGeoFinder
+                  ? lang === 'ta'
+                    ? 'இடத் தேடலை மூடு'
+                    : 'Hide TN Finder'
+                  : lang === 'ta'
+                  ? '38 மாவட்டம் / 18,710 கிராமம் தேடு'
+                  : 'Browse 38 Districts · 18,710 Villages'}
+              </button>
+            </div>
           </div>
           <div className="flex flex-wrap gap-1 text-[11px]">
             {(
@@ -425,6 +443,12 @@ export function FarmerFeedModule() {
             ))}
           </div>
         </section>
+
+        {showGeoFinder && (
+          <section className="rounded-2xl border border-emerald-200 bg-white p-3 shadow-xs">
+            <LocationSelector value={feedGeo} onChange={setFeedGeo} />
+          </section>
+        )}
 
         {/* Facebook-Style Create Post Composer Trigger (Opens Popup CreatePostModal) */}
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
