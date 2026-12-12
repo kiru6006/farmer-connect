@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Briefcase, Building2, CheckCircle2, FileUp, ShieldCheck, UserCheck } from 'lucide-react';
+import { LocationSelector } from '../../components/LocationSelector';
 import {
   DESIGNATIONS_MASTER,
   DHARMAPURI_CONSTITUENCIES,
@@ -7,6 +8,7 @@ import {
   QUALIFICATIONS_MASTER,
   SKILLS_MASTER,
 } from '../../data/employmentMaster';
+import { createDefaultGeo, formatGeoSummary, type GeoSelectionValue } from '../../data/tnGeoMaster';
 import { useAppStore } from '../../store/useAppStore';
 import { useEmploymentStore, type LocationScope } from '../../store/useEmploymentStore';
 import { JobsSearchPanel, ModerationPanel, TalentAndGroupsPanel } from './EmploymentPanels';
@@ -28,6 +30,7 @@ export function EmploymentModule() {
   const [sAc, setSAc] = useState<'057' | '058' | '059' | '060' | '061'>(
     constituency === 'ALL' ? '058' : constituency
   );
+  const [sGeo, setSGeo] = useState<GeoSelectionValue>(() => createDefaultGeo('DHARMAPURI'));
   const [sPanchayat, setSPanchayat] = useState('');
   const [sVillage, setSVillage] = useState('');
   const [sQual, setSQual] = useState('NO_FORMAL');
@@ -97,14 +100,16 @@ export function EmploymentModule() {
 
   const submitSeeker = (e: FormEvent) => {
     e.preventDefault();
-    if (!sName.trim() || sMobile.trim().length < 10 || !sPanchayat.trim() || !sVillage.trim()) return;
+    const resolvedPanchayat = sPanchayat.trim() || sGeo.panchayatNameEn || sGeo.talukNameEn || sGeo.districtNameEn;
+    const resolvedVillage = sVillage.trim() || sGeo.wardOrLocality || formatGeoSummary(sGeo, 'en');
+    if (!sName.trim() || sMobile.trim().length < 10) return;
     const created = registerSeeker({
       fullName: sName.trim(),
       mobilePrivate: sMobile.trim(),
-      district: 'Dharmapuri',
+      district: sGeo.districtNameEn,
       constituencyCode: sAc,
-      panchayat: sPanchayat.trim(),
-      village: sVillage.trim(),
+      panchayat: resolvedPanchayat,
+      village: resolvedVillage,
       highestQualification: sQual === 'NO_FORMAL' ? null : sQual,
       specialisation: sSpec.trim(),
       primarySkill: sPrimarySkill,
@@ -300,6 +305,20 @@ export function EmploymentModule() {
               </span>
             </div>
 
+            <LocationSelector
+              value={sGeo}
+              onChange={(next) => {
+                setSGeo(next);
+                if (next.panchayatNameEn || next.talukNameEn) {
+                  setSPanchayat(next.panchayatNameEn || next.talukNameEn || '');
+                }
+                if (next.wardOrLocality) {
+                  setSVillage(next.wardOrLocality);
+                }
+              }}
+              compact
+            />
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
               <input required value={sName} onChange={(e) => setSName(e.target.value)} placeholder={lang === 'ta' ? 'முழுப் பெயர் *' : 'Full Name *'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
               <input required value={sMobile} onChange={(e) => setSMobile(e.target.value)} placeholder={lang === 'ta' ? 'கைபேசி எண் (10 இலக்கம்) *' : 'Mobile Number (Private) *'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
@@ -308,8 +327,8 @@ export function EmploymentModule() {
                   <option key={c.code} value={c.code}>{lang === 'ta' ? c.nameTa : c.nameEn}</option>
                 ))}
               </select>
-              <input required value={sPanchayat} onChange={(e) => setSPanchayat(e.target.value)} placeholder={lang === 'ta' ? 'ஊராட்சி *' : 'Panchayat *'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
-              <input required value={sVillage} onChange={(e) => setSVillage(e.target.value)} placeholder={lang === 'ta' ? 'கிராமம் *' : 'Village *'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
+              <input value={sPanchayat} onChange={(e) => setSPanchayat(e.target.value)} placeholder={lang === 'ta' ? 'ஊராட்சி (அல்லது கீழே தேர்ந்தெடு)' : 'Panchayat (or pick below)'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
+              <input value={sVillage} onChange={(e) => setSVillage(e.target.value)} placeholder={lang === 'ta' ? 'கிராமம் (அல்லது கீழே தேர்ந்தெடு)' : 'Village (or pick below)'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
               <select value={sQual} onChange={(e) => setSQual(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2">
                 {QUALIFICATIONS_MASTER.map((q) => (
                   <option key={q.code} value={q.code}>{lang === 'ta' ? q.nameTa : q.nameEn}</option>

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createDefaultGeo, type GeoSelectionValue } from '../data/tnGeoMaster';
 import { newId } from '../lib/id';
 import { resolveLegacyTab } from '../lib/navigationMap';
 import type {
@@ -61,6 +62,8 @@ interface AppContextValue {
   navigateTo: (section: PrimarySection, subView?: string) => void;
   district: DistrictKey;
   setDistrict: (d: DistrictKey) => void;
+  userGeo: GeoSelectionValue;
+  setUserGeo: (g: GeoSelectionValue) => void;
   constituency: ConstituencyKey;
   setConstituency: (c: ConstituencyKey) => void;
   locationScope: LocationScopeFilter;
@@ -82,8 +85,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>('ta');
   const [section, setSection] = useState<PrimarySection>('feed');
   const [subView, setSubView] = useState<string>('all');
-  const [district, setDistrict] = useState<DistrictKey>('DHARMAPURI');
+  const [district, setDistrictState] = useState<DistrictKey>('DHARMAPURI');
+  const [userGeo, setUserGeoState] = useState<GeoSelectionValue>(() => createDefaultGeo('DHARMAPURI'));
   const [constituency, setConstituency] = useState<ConstituencyKey>('ALL');
+
+  const setDistrict = (d: DistrictKey) => {
+    setDistrictState(d);
+    if (d !== 'ALL') {
+      setUserGeoState(createDefaultGeo(d));
+    }
+  };
+
+  const setUserGeo = (g: GeoSelectionValue) => {
+    setUserGeoState(g);
+    setDistrictState(g.districtNameEn.toUpperCase());
+  };
   const [locationScope, setLocationScope] = useState<LocationScopeFilter>('DISTRICT');
   const [role, setRole] = useState<RoleKey>('FARMER');
   const [globalSearch, setGlobalSearch] = useState<string>('');
@@ -124,6 +140,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         navigateTo,
         district,
         setDistrict,
+        userGeo,
+        setUserGeo,
         constituency,
         setConstituency,
         locationScope,

@@ -15,6 +15,7 @@ import {
   LEGAL_KNOWLEDGE_ARTICLES,
   STEP18_SYNTHETIC_BASELINE,
 } from '../../data/legalMaster';
+import { TN_38_DISTRICTS } from '../../data/tnGeoMaster';
 import { runLegalAiAssist, type LegalAiResult } from '../../lib/legalCalculator';
 import { useAppStore } from '../../store/useAppStore';
 import { useLegalStore } from '../../store/useLegalStore';
@@ -75,8 +76,8 @@ export function LandAcquisitionPanel() {
             ))}
           </select>
           <select value={dist} onChange={(e) => setDist(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2">
-            {['Dharmapuri', 'Krishnagiri', 'Thanjavur', 'Namakkal', 'Coimbatore'].map((d) => (
-              <option key={d} value={d}>{d}</option>
+            {TN_38_DISTRICTS.map((d) => (
+              <option key={d.id} value={d.nameEn}>{d.nameTa} · {d.nameEn}</option>
             ))}
           </select>
           <input required value={survey} onChange={(e) => setSurvey(e.target.value)} placeholder="Survey No. & Subdivision *" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
@@ -182,8 +183,8 @@ export function KnowYourRightsPanel() {
             <option value="TLSC">TLSC (Taluk)</option>
           </select>
           <select value={dist} onChange={(e) => setDist(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2">
-            {['Dharmapuri', 'Krishnagiri', 'Thanjavur', 'Namakkal', 'Coimbatore'].map((d) => (
-              <option key={d} value={d}>{d}</option>
+            {TN_38_DISTRICTS.map((d) => (
+              <option key={d.id} value={d.nameEn}>{d.nameTa} · {d.nameEn}</option>
             ))}
           </select>
           <input value={basis} onChange={(e) => setBasis(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />

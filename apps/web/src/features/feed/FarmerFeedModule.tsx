@@ -28,7 +28,7 @@ import {
 import { renderSafeFormattedText } from '../../components/CreatePostModal/RichTextEditor';
 import { formatPostDateTime, LocationMapPreview } from '../../components/LocationMapPreview';
 import { LocationSelector } from '../../components/LocationSelector';
-import { createDefaultGeo, formatGeoSummary, type GeoSelectionValue } from '../../data/tnGeoMaster';
+import { createDefaultGeo, formatGeoSummary } from '../../data/tnGeoMaster';
 import { PILOT_COMMUNITIES, VERIFIED_SCHEMES } from '../../data/pilotData';
 import {
   parseFarmerVoiceTranscript,
@@ -80,6 +80,8 @@ export function FarmerFeedModule() {
     subView,
     navigateTo,
     district,
+    userGeo,
+    setUserGeo,
     locationScope,
     setLocationScope,
     globalSearch,
@@ -103,7 +105,6 @@ export function FarmerFeedModule() {
   const [modalCategory, setModalCategory] = useState<PostCategoryKey>('sell_produce');
   const [voicePrefillDraft, setVoicePrefillDraft] = useState<PostComposerDraft | null>(null);
   const [showGeoFinder, setShowGeoFinder] = useState(false);
-  const [feedGeo, setFeedGeo] = useState<GeoSelectionValue>(() => createDefaultGeo(district));
 
   const openComposer = (category: PostCategoryKey) => {
     setVoicePrefillDraft(null);
@@ -404,7 +405,7 @@ export function FarmerFeedModule() {
             <div className="flex flex-wrap items-center gap-2 mt-0.5">
               <p className="text-xs text-slate-600 inline-flex items-center gap-1 font-medium">
                 <MapPin className="h-3.5 w-3.5 text-rose-900" />
-                {formatGeoSummary(feedGeo, lang)}
+                {formatGeoSummary(userGeo, lang)}
               </p>
               <button
                 type="button"
@@ -446,7 +447,7 @@ export function FarmerFeedModule() {
 
         {showGeoFinder && (
           <section className="rounded-2xl border border-emerald-200 bg-white p-3 shadow-xs">
-            <LocationSelector value={feedGeo} onChange={setFeedGeo} />
+            <LocationSelector value={userGeo} onChange={setUserGeo} />
           </section>
         )}
 

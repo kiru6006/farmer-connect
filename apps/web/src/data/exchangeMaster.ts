@@ -13,17 +13,17 @@ export const EXCHANGE_POST_TYPES = [
   { code: 'Offer Agricultural Service', ta: 'வேளாண் சேவை வழங்குகிறேன்', filter: 'services' },
 ] as const;
 
+import { TN_38_DISTRICTS, TN_DEVELOPMENT_BLOCKS, TN_TALUKS } from './tnGeoMaster';
+
 export const PRODUCE_UNITS = ['kg', 'quintal', 'tonne', 'bag', 'crate', 'bundle'] as const;
 
-export const TN_DUAL_GEO_DISTRICTS = [
-  { lgd: '588', nameEn: 'Dharmapuri', nameTa: 'தருமபுரி', taluks: ['Karimangalam', 'Pennagaram', 'Palacode', 'Harur'], blocks: ['Karimangalam Block', 'Pennagaram Block', 'Palacode Block'] },
-  { lgd: '589', nameEn: 'Krishnagiri', nameTa: 'கிருஷ்ணகிரி', taluks: ['Hosur', 'Kaveripattinam', 'Krishnagiri'], blocks: ['Hosur Block', 'Kaveripattinam Block'] },
-  { lgd: '609', nameEn: 'Salem', nameTa: 'சேலம்', taluks: ['Attur', 'Mettur', 'Omalur'], blocks: ['Attur Block', 'Mettur Block'] },
-  { lgd: '591', nameEn: 'Erode', nameTa: 'ஈரோடு', taluks: ['Gobichettipalayam', 'Bhavani'], blocks: ['Gobi Block', 'Bhavani Block'] },
-  { lgd: '586', nameEn: 'Coimbatore', nameTa: 'கோயம்புத்தூர்', taluks: ['Pollachi', 'Mettupalayam'], blocks: ['Pollachi North Block'] },
-  { lgd: '613', nameEn: 'Thanjavur', nameTa: 'தஞ்சாவூர்', taluks: ['Kumbakonam', 'Pattukkottai'], blocks: ['Kumbakonam Block'] },
-  { lgd: '598', nameEn: 'Madurai', nameTa: 'மதுரை', taluks: ['Melur', 'Usilampatti'], blocks: ['Melur Block'] },
-];
+export const TN_DUAL_GEO_DISTRICTS = TN_38_DISTRICTS.map((d) => ({
+  lgd: d.lgdCode,
+  nameEn: d.nameEn,
+  nameTa: d.nameTa,
+  taluks: TN_TALUKS.filter((t) => t.districtId === d.id).map((t) => t.nameEn),
+  blocks: TN_DEVELOPMENT_BLOCKS.filter((b) => b.districtId === d.id).map((b) => `${b.nameEn} Block`),
+}));
 
 export const OFFICIAL_REFERENCE_PRICES: Record<string, { modalPerKgInr: number; source: string; date: string }> = {
   Tomato: { modalPerKgInr: 23.5, source: 'AGMARKNET Official Ref (Demo)', date: '2026-12-12' },

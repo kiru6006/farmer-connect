@@ -5,8 +5,9 @@ import { parseFarmerVoiceTranscript, SAMPLE_TAMIL_VOICE } from '../lib/voicePars
 describe('Uzhavar Exchange & Expert Network (DOC-26)', () => {
   it('supports all 12 community feed post types and dual TN LGD geographic hierarchies', () => {
     expect(EXCHANGE_POST_TYPES).toHaveLength(12);
+    expect(TN_DUAL_GEO_DISTRICTS).toHaveLength(38);
     const dpi = TN_DUAL_GEO_DISTRICTS.find((d) => d.nameEn === 'Dharmapuri');
-    expect(dpi?.lgd).toBe('588');
+    expect(dpi?.lgd).toBe('571');
     expect(dpi?.taluks.length).toBeGreaterThan(0);
     expect(dpi?.blocks.length).toBeGreaterThan(0);
   });

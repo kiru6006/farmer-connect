@@ -18,6 +18,7 @@ import {
   CONTRIBUTOR_TYPES,
   LEGAL_CATEGORIES,
 } from '../../data/legalMaster';
+import { TN_38_DISTRICTS } from '../../data/tnGeoMaster';
 import { calculateCompensationReview } from '../../lib/legalCalculator';
 import { useAppStore } from '../../store/useAppStore';
 import { useLegalStore } from '../../store/useLegalStore';
@@ -219,8 +220,8 @@ export function LegalServicesModule() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
             <input required value={fName} onChange={(e) => setFName(e.target.value)} placeholder={lang === 'ta' ? 'விவசாயி பெயர் *' : 'Farmer Name *'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
             <select value={fDist} onChange={(e) => setFDist(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2">
-              {['Dharmapuri', 'Krishnagiri', 'Thanjavur', 'Namakkal', 'Coimbatore'].map((d) => (
-                <option key={d} value={d}>{d}</option>
+              {TN_38_DISTRICTS.map((d) => (
+                <option key={d.id} value={d.nameEn}>{d.nameTa} · {d.nameEn}</option>
               ))}
             </select>
             <input required value={fTaluk} onChange={(e) => setFTaluk(e.target.value)} placeholder={lang === 'ta' ? 'வட்டம் (Taluk) *' : 'Taluk *'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
@@ -290,8 +291,8 @@ export function LegalServicesModule() {
               ))}
             </select>
             <select value={cDist} onChange={(e) => setCDist(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2">
-              {['Dharmapuri', 'Krishnagiri', 'Thanjavur', 'Namakkal', 'Coimbatore'].map((d) => (
-                <option key={d} value={d}>{d}</option>
+              {TN_38_DISTRICTS.map((d) => (
+                <option key={d.id} value={d.nameEn}>{d.nameTa} · {d.nameEn}</option>
               ))}
             </select>
             <input value={cAvail} onChange={(e) => setCAvail(e.target.value)} placeholder={lang === 'ta' ? 'கிடைக்கும் நேரம்' : 'Availability (e.g. Weekends)'} className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />

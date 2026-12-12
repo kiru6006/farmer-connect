@@ -17,7 +17,7 @@ export type PortalTab =
   | 'ai'
   | 'architecture';
 
-export type DistrictKey = 'ALL' | 'DHARMAPURI' | 'KRISHNAGIRI';
+export type DistrictKey = string;
 export type ConstituencyKey = 'ALL' | '057' | '058' | '059' | '060' | '061';
 export type LocationScopeFilter = 'VILLAGE' | 'TALUK' | 'DISTRICT' | 'TAMIL_NADU';
 

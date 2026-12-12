@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   Bot,
@@ -16,6 +16,13 @@ import {
   X,
 } from 'lucide-react';
 import { DHARMAPURI_CONSTITUENCIES } from '../data/employmentMaster';
+import { formatGeoSummary, getDistrictById, TN_38_DISTRICTS } from '../data/tnGeoMaster';
+import {
+  filterCategorizedLocalities,
+  loadTnDistrictLocalities,
+  type LgdDistrictDetail,
+  type LocalityCategory,
+} from '../lib/tnGeoLoader';
 import { useAppStore } from '../store/useAppStore';
 import type { ConstituencyKey, DistrictKey, PrimarySection, RoleKey } from '../types/domain';
 
@@ -36,6 +43,8 @@ export function Navbar() {
     navigateTo,
     district,
     setDistrict,
+    userGeo,
+    setUserGeo,
     constituency,
     setConstituency,
     role,
@@ -51,6 +60,33 @@ export function Navbar() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [showAdminRoleSwitch, setShowAdminRoleSwitch] = useState(false);
+  const [profileLgd, setProfileLgd] = useState<LgdDistrictDetail | null>(null);
+  const [profileTalukCode, setProfileTalukCode] = useState('');
+  const [profileCat, setProfileCat] = useState<LocalityCategory>('village_panchayat');
+
+  useEffect(() => {
+    let active = true;
+    setProfileTalukCode('');
+    const dObj = getDistrictById(userGeo.districtId);
+    if (!dObj?.lgdCode) {
+      setProfileLgd(null);
+      return;
+    }
+    loadTnDistrictLocalities(dObj.lgdCode).then((data) => {
+      if (active) setProfileLgd(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [userGeo.districtId]);
+
+  const profileLocalities = profileLgd
+    ? filterCategorizedLocalities(profileLgd, {
+        category: profileCat,
+        talukCode: profileTalukCode,
+        limit: 120,
+      })
+    : [];
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -226,35 +262,148 @@ export function Navbar() {
                     </button>
                   </div>
 
-                  {/* Location Controls (Moved cleanly out of main header) */}
+                  {/* Location Controls (All 38 Districts · 317 Taluks · 18,710 Villages/Town Panchayats) */}
                   <div className="space-y-2">
                     <label className="block">
                       <span className="text-[10px] font-bold text-slate-500 flex items-center gap-1">
-                        <MapPin className="h-3 w-3" /> {lang === 'ta' ? 'மாவட்டம்' : 'District'}
+                        <MapPin className="h-3 w-3" /> {lang === 'ta' ? 'மாவட்டம் (38 மாவட்டங்கள்)' : 'District (All 38 TN Districts)'}
                       </span>
                       <select
-                        value={district}
-                        onChange={(e) => setDistrict(e.target.value as DistrictKey)}
+                        value={district === 'ALL' ? 'ALL' : userGeo.districtId}
+                        onChange={(e) => {
+                          if (e.target.value === 'ALL') {
+                            setDistrict('ALL' as DistrictKey);
+                          } else {
+                            const d = getDistrictById(e.target.value);
+                            if (d) {
+                              setUserGeo({
+                                areaType: 'RURAL',
+                                districtId: d.id,
+                                districtNameEn: d.nameEn,
+                                districtNameTa: d.nameTa,
+                                approxLat: d.approxLat,
+                                approxLng: d.approxLng,
+                              });
+                            }
+                          }
+                        }}
                         className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold"
                       >
-                        <option value="DHARMAPURI">{lang === 'ta' ? 'தருமபுரி' : 'Dharmapuri'}</option>
-                        <option value="KRISHNAGIRI">{lang === 'ta' ? 'கிருஷ்ணகிரி' : 'Krishnagiri'}</option>
                         <option value="ALL">{lang === 'ta' ? 'தமிழ்நாடு முழுவதும்' : 'All Tamil Nadu'}</option>
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="text-[10px] font-bold text-slate-500">{lang === 'ta' ? 'தொகுதி (Dharmapuri ACs)' : 'Assembly Constituency'}</span>
-                      <select
-                        value={constituency}
-                        onChange={(e) => setConstituency(e.target.value as ConstituencyKey)}
-                        className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold"
-                      >
-                        <option value="ALL">{lang === 'ta' ? 'அனைத்து 5 தொகுதிகள்' : 'All 5 Constituencies'}</option>
-                        {DHARMAPURI_CONSTITUENCIES.map((c) => (
-                          <option key={c.code} value={c.code}>{lang === 'ta' ? c.nameTa : c.nameEn}</option>
+                        {TN_38_DISTRICTS.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.nameTa} · {d.nameEn}
+                          </option>
                         ))}
                       </select>
                     </label>
+
+                    {district !== 'ALL' && profileLgd && (
+                      <>
+                        <label className="block">
+                          <span className="text-[10px] font-bold text-slate-500">
+                            {lang === 'ta' ? `தாலுகா (${profileLgd.taluks.length})` : `Taluk (${profileLgd.taluks.length})`}
+                          </span>
+                          <select
+                            value={profileTalukCode}
+                            onChange={(e) => {
+                              setProfileTalukCode(e.target.value);
+                              const t = profileLgd.taluks.find((x) => x.code === e.target.value);
+                              setUserGeo({
+                                ...userGeo,
+                                talukId: t ? `LGD-T-${t.code}` : undefined,
+                                talukNameEn: t?.nameEn,
+                                wardOrLocality: '',
+                              });
+                            }}
+                            className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold"
+                          >
+                            <option value="">{lang === 'ta' ? 'அனைத்து தாலுகாக்கள்' : 'All Taluks'}</option>
+                            {profileLgd.taluks.map((t) => (
+                              <option key={t.code} value={t.code}>
+                                {t.nameTa} · {t.nameEn}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold text-slate-500">
+                              {lang === 'ta' ? 'கிராம ஊராட்சி / பேரூராட்சி' : 'Village / Town Panchayat'}
+                            </span>
+                            <div className="flex gap-1">
+                              {(
+                                [
+                                  ['village_panchayat', lang === 'ta' ? 'கிராமம்' : 'Village'],
+                                  ['town_panchayat_urban', lang === 'ta' ? 'பேரூராட்சி' : 'Town'],
+                                ] as const
+                              ).map(([ck, lbl]) => (
+                                <button
+                                  key={ck}
+                                  type="button"
+                                  onClick={() => setProfileCat(ck)}
+                                  className={`rounded-full px-2 py-0.5 text-[9px] font-bold cursor-pointer ${
+                                    profileCat === ck ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600'
+                                  }`}
+                                >
+                                  {lbl}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <select
+                            value={userGeo.wardOrLocality || ''}
+                            onChange={(e) => {
+                              const picked = profileLocalities.find(
+                                (loc) => `${loc.nameEn}${loc.pincode ? ` (${loc.pincode})` : ''}` === e.target.value
+                              );
+                              setUserGeo({
+                                ...userGeo,
+                                areaType: profileCat === 'town_panchayat_urban' ? 'URBAN' : 'RURAL',
+                                wardOrLocality: e.target.value,
+                                approxLat: picked?.approxLat ?? userGeo.approxLat,
+                                approxLng: picked?.approxLng ?? userGeo.approxLng,
+                              });
+                            }}
+                            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold"
+                          >
+                            <option value="">
+                              {lang === 'ta'
+                                ? `தேர்ந்தெடு (${profileLocalities.length})`
+                                : `Select locality (${profileLocalities.length})`}
+                            </option>
+                            {profileLocalities.map((loc) => {
+                              const val = `${loc.nameEn}${loc.pincode ? ` (${loc.pincode})` : ''}`;
+                              return (
+                                <option key={loc.code} value={val}>
+                                  {lang === 'ta' ? `${loc.nameTa} · ${loc.nameEn}` : val}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+                        <p className="rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-1 text-[10px] font-semibold text-emerald-900">
+                          {formatGeoSummary(userGeo, lang)}
+                        </p>
+                      </>
+                    )}
+
+                    {(district === 'DHARMAPURI' || district === 'ALL') && (
+                      <label className="block">
+                        <span className="text-[10px] font-bold text-slate-500">{lang === 'ta' ? 'தொகுதி (Dharmapuri ACs)' : 'Assembly Constituency'}</span>
+                        <select
+                          value={constituency}
+                          onChange={(e) => setConstituency(e.target.value as ConstituencyKey)}
+                          className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold"
+                        >
+                          <option value="ALL">{lang === 'ta' ? 'அனைத்து 5 தொகுதிகள்' : 'All 5 Constituencies'}</option>
+                          {DHARMAPURI_CONSTITUENCIES.map((c) => (
+                            <option key={c.code} value={c.code}>{lang === 'ta' ? c.nameTa : c.nameEn}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                   </div>
 
                   {/* Quick Links including Mobile "More" & Ask AI */}

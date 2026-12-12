@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { AlertTriangle, CheckCircle2, ClipboardList, Flag, ShieldCheck, UserPlus } from 'lucide-react';
+import { LocationSelector } from '../../components/LocationSelector';
 import { PROVIDER_TYPES, SERVICE_CATEGORIES, VERIFICATION_BADGES } from '../../data/servicesMaster';
+import { createDefaultGeo, formatGeoSummary, type GeoSelectionValue } from '../../data/tnGeoMaster';
 import { useAppStore } from '../../store/useAppStore';
 import { useServicesStore } from '../../store/useServicesStore';
 
@@ -18,9 +20,7 @@ export function ServiceRequestFormPanel({
   const catDef = SERVICE_CATEGORIES.find((c) => c.code === catCode) || SERVICE_CATEGORIES[0];
   const [subcat, setSubcat] = useState(catDef.subcategories[0]);
   const [farmerName, setFarmerName] = useState('');
-  const [district, setDistrict] = useState('Dharmapuri');
-  const [taluk, setTaluk] = useState('Nallampalli');
-  const [village, setVillage] = useState('');
+  const [reqGeo, setReqGeo] = useState<GeoSelectionValue>(() => createDefaultGeo('DHARMAPURI'));
   const [desc, setDesc] = useState('');
   const [isEmergency, setIsEmergency] = useState(false);
 
@@ -33,7 +33,7 @@ export function ServiceRequestFormPanel({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!farmerName.trim() || !village.trim() || !desc.trim()) return;
+    if (!farmerName.trim() || !desc.trim()) return;
     const details: Record<string, string | number | boolean> = {};
     if (catCode === 'MACHINERY') {
       details.acres = acres;
@@ -49,9 +49,9 @@ export function ServiceRequestFormPanel({
       categoryCode: catCode,
       subcategory: subcat,
       description: desc.trim(),
-      district,
-      taluk,
-      village: village.trim(),
+      district: reqGeo.districtNameEn,
+      taluk: reqGeo.talukNameEn || reqGeo.blockNameEn || reqGeo.districtNameEn,
+      village: reqGeo.wardOrLocality || reqGeo.panchayatNameEn || formatGeoSummary(reqGeo, 'en'),
       details,
       isEmergency,
     });
@@ -76,6 +76,8 @@ export function ServiceRequestFormPanel({
         </p>
       )}
 
+      <LocationSelector value={reqGeo} onChange={setReqGeo} compact />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         <input required value={farmerName} onChange={(e) => setFarmerName(e.target.value)} placeholder="Farmer Name *" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
         <select
@@ -95,11 +97,6 @@ export function ServiceRequestFormPanel({
         <select value={subcat} onChange={(e) => setSubcat(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2">
           {catDef.subcategories.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={district} onChange={(e) => setDistrict(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2">
-          {['Dharmapuri', 'Krishnagiri', 'Salem', 'Erode', 'Coimbatore', 'Thanjavur'].map((d) => <option key={d} value={d}>{d}</option>)}
-        </select>
-        <input required value={taluk} onChange={(e) => setTaluk(e.target.value)} placeholder="Revenue Taluk *" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
-        <input required value={village} onChange={(e) => setVillage(e.target.value)} placeholder="Village *" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
 
         {/* Conditional Category Fields */}
         {catCode === 'MACHINERY' && (
@@ -255,9 +252,7 @@ export function ProviderOnboardingPanel() {
   const [pType, setPType] = useState<string>(PROVIDER_TYPES[5]);
   const [cat, setCat] = useState('MACHINERY');
   const [subs, setSubs] = useState('Paddy Harvester, Tractor');
-  const [dist, setDist] = useState('Dharmapuri');
-  const [taluk, setTaluk] = useState('Nallampalli');
-  const [village, setVillage] = useState('');
+  const [provGeo, setProvGeo] = useState<GeoSelectionValue>(() => createDefaultGeo('DHARMAPURI'));
   const [pricing, setPricing] = useState('₹2,000/acre incl. operator');
   const [isFree, setIsFree] = useState(false);
   const [farmVisit, setFarmVisit] = useState(true);
@@ -266,15 +261,15 @@ export function ProviderOnboardingPanel() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !village.trim()) return;
+    if (!name.trim()) return;
     const rec = registerProvider({
       name: name.trim(),
       providerType: pType,
       categoryCode: cat,
       subcategories: subs.split(',').map((s) => s.trim()).filter(Boolean),
-      district: dist,
-      taluk,
-      village: village.trim(),
+      district: provGeo.districtNameEn,
+      taluk: provGeo.talukNameEn || provGeo.blockNameEn || provGeo.districtNameEn,
+      village: provGeo.wardOrLocality || provGeo.panchayatNameEn || formatGeoSummary(provGeo, 'en'),
       farmVisit,
       emergencyAvailable: emergency,
       isFreeService: isFree,
@@ -282,7 +277,6 @@ export function ProviderOnboardingPanel() {
     });
     setDone(`Provider registered (${rec.id}) at BASIC_PROFILE level. Admin verification upgrades badge.`);
     setName('');
-    setVillage('');
   };
 
   return (
@@ -299,13 +293,9 @@ export function ProviderOnboardingPanel() {
           {SERVICE_CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.letter}. {c.nameEn}</option>)}
         </select>
         <input value={subs} onChange={(e) => setSubs(e.target.value)} placeholder="Specific services (comma separated)" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
-        <select value={dist} onChange={(e) => setDist(e.target.value)} className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2">
-          {['Dharmapuri', 'Krishnagiri', 'Salem', 'Erode', 'Coimbatore'].map((d) => <option key={d} value={d}>{d}</option>)}
-        </select>
-        <input required value={taluk} onChange={(e) => setTaluk(e.target.value)} placeholder="Taluk *" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
-        <input required value={village} onChange={(e) => setVillage(e.target.value)} placeholder="Village *" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
         <input value={pricing} onChange={(e) => setPricing(e.target.value)} disabled={isFree} placeholder="Pricing / Rate Summary" className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2" />
       </div>
+      <LocationSelector value={provGeo} onChange={setProvGeo} compact />
       <div className="flex flex-wrap gap-4">
         <label className="flex items-center gap-2"><input type="checkbox" checked={isFree} onChange={(e) => setIsFree(e.target.checked)} className="accent-rose-900 h-4 w-4" /> Free Service</label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={farmVisit} onChange={(e) => setFarmVisit(e.target.checked)} className="accent-rose-900 h-4 w-4" /> Farm Visit Available</label>
