@@ -3,6 +3,7 @@ export type Lang = 'ta' | 'en';
 export type PortalTab =
   | 'home'
   | 'employment'
+  | 'legal'
   | 'directory'
   | 'communities'
   | 'chat'
@@ -15,7 +16,14 @@ export type PortalTab =
 export type DistrictKey = 'ALL' | 'DHARMAPURI' | 'KRISHNAGIRI';
 export type ConstituencyKey = 'ALL' | '057' | '058' | '059' | '060' | '061';
 
-export type RoleKey = 'FARMER' | 'EMPLOYER_VERIFIED' | 'FPO_SECRETARY' | 'BLOCK_MOD' | 'MLA' | 'SCHEME_VERIFIER';
+export type RoleKey =
+  | 'FARMER'
+  | 'EMPLOYER_VERIFIED'
+  | 'ADVOCATE_VERIFIED'
+  | 'FPO_SECRETARY'
+  | 'BLOCK_MOD'
+  | 'MLA'
+  | 'SCHEME_VERIFIER';
 
 export type FarmerCategory = 'marginal' | 'small' | 'medium' | 'tenant' | 'livestock' | 'shg';
 export type LandBand = 'landless' | 'under_2.5' | '2.5_to_5' | 'above_5';

@@ -2,6 +2,7 @@ import {
   Bot,
   Briefcase,
   FileText,
+  Gavel,
   Home,
   Layers,
   MapPin,
@@ -18,6 +19,7 @@ import type { ConstituencyKey, DistrictKey, PortalTab, RoleKey } from '../types/
 const NAV_ITEMS: Array<{ id: PortalTab; labelTa: string; labelEn: string; icon: typeof Home }> = [
   { id: 'home', labelTa: 'என் பண்ணை', labelEn: 'Farm Home', icon: Home },
   { id: 'employment', labelTa: 'வேலைவாய்ப்பு', labelEn: 'Employment', icon: Briefcase },
+  { id: 'legal', labelTa: 'சட்ட உதவி', labelEn: 'Legal Services', icon: Gavel },
   { id: 'directory', labelTa: 'உழவர் அடைவு', labelEn: 'Directory', icon: Users },
   { id: 'communities', labelTa: 'குழுக்கள்', labelEn: 'Communities', icon: MessageSquare },
   { id: 'chat', labelTa: 'உரையாடல்', labelEn: 'Chat & DPDP', icon: MessageCircle },
@@ -75,6 +77,7 @@ export function Navbar() {
             >
               <option value="FARMER">{lang === 'ta' ? 'விவசாயி / வேலை தேடுவோர்' : 'Farmer / Job Seeker'}</option>
               <option value="EMPLOYER_VERIFIED">{lang === 'ta' ? 'சரிபார்க்கப்பட்ட வேலையளிப்போர்' : 'Verified Employer'}</option>
+              <option value="ADVOCATE_VERIFIED">{lang === 'ta' ? 'சரிபார்க்கப்பட்ட வழக்கறிஞர்' : 'Verified Advocate'}</option>
               <option value="FPO_SECRETARY">{lang === 'ta' ? 'FPO செயலாளர்' : 'FPO Secretary'}</option>
               <option value="BLOCK_MOD">{lang === 'ta' ? 'வட்டார ஒருங்கிணைப்பாளர்' : 'Block Moderator'}</option>
               <option value="MLA">{lang === 'ta' ? 'MLA / தொகுதி கண்காணிப்பு' : 'MLA Office'}</option>

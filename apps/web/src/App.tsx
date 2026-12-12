@@ -3,9 +3,13 @@ import { Navbar } from './components/Navbar';
 import { HomeModule } from './features/home/HomeModule';
 import { AppProvider, useAppStore } from './store/useAppStore';
 import { EmploymentProvider } from './store/useEmploymentStore';
+import { LegalProvider } from './store/useLegalStore';
 
 const EmploymentModule = lazy(() =>
   import('./features/employment/EmploymentModule').then((m) => ({ default: m.EmploymentModule }))
+);
+const LegalServicesModule = lazy(() =>
+  import('./features/legal/LegalServicesModule').then((m) => ({ default: m.LegalServicesModule }))
 );
 
 const DirectoryModule = lazy(() =>
@@ -52,6 +56,7 @@ function Shell() {
         >
           {tab === 'home' && <HomeModule />}
           {tab === 'employment' && <EmploymentModule />}
+          {tab === 'legal' && <LegalServicesModule />}
           {tab === 'directory' && <DirectoryModule />}
           {tab === 'communities' && <CommunitiesModule />}
           {tab === 'chat' && <ChatPrivacyModule />}
@@ -73,7 +78,9 @@ export default function App() {
   return (
     <AppProvider>
       <EmploymentProvider>
-        <Shell />
+        <LegalProvider>
+          <Shell />
+        </LegalProvider>
       </EmploymentProvider>
     </AppProvider>
   );
