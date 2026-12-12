@@ -12,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { SERVICE_CATEGORIES, VERIFICATION_BADGES } from '../../data/servicesMaster';
+import { rankByProximity } from '../../data/tnGeoMaster';
 import {
   expandServiceSynonyms,
   parseServiceVoiceTranscript,
@@ -31,7 +32,7 @@ import {
 type ServicesView = 'discover' | 'request' | 'my_requests' | 'provider' | 'admin';
 
 export function FarmerServicesModule() {
-  const { lang } = useAppStore();
+  const { lang, district } = useAppStore();
   const { providers, requests, createRequest } = useServicesStore();
 
   const [view, setView] = useState<ServicesView>('discover');
@@ -47,16 +48,19 @@ export function FarmerServicesModule() {
   const [voiceDraft, setVoiceDraft] = useState<ServiceVoiceExtraction | null>(null);
 
   const terms = expandServiceSynonyms(searchText);
-  const filteredProviders = providers.filter((p) => {
-    if (selectedCat && p.categoryCode !== selectedCat) return false;
-    if (freeOnly && !p.isFreeService) return false;
-    if (emergencyOnly && !p.emergencyAvailable) return false;
-    if (terms.length > 0) {
-      const hay = `${p.name} ${p.categoryCode} ${p.district} ${p.taluk} ${p.village} ${p.subcategories.join(' ')}`.toLowerCase();
-      if (!terms.some((t) => hay.includes(t))) return false;
-    }
-    return true;
-  });
+  const filteredProviders = rankByProximity(
+    providers.filter((p) => {
+      if (selectedCat && p.categoryCode !== selectedCat) return false;
+      if (freeOnly && !p.isFreeService) return false;
+      if (emergencyOnly && !p.emergencyAvailable) return false;
+      if (terms.length > 0) {
+        const hay = `${p.name} ${p.categoryCode} ${p.district} ${p.taluk} ${p.village} ${p.subcategories.join(' ')}`.toLowerCase();
+        if (!terms.some((t) => hay.includes(t))) return false;
+      }
+      return true;
+    }),
+    district
+  );
 
   const visibleCategories = showAllCats ? SERVICE_CATEGORIES : SERVICE_CATEGORIES.filter((c) => c.featuredOnHome);
 

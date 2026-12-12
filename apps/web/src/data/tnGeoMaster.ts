@@ -378,6 +378,27 @@ export function detectGpsDistrictMismatch(lat: number, lng: number, districtId: 
   return undefined;
 }
 
+export function rankByProximity<T extends { district: string; taluk?: string }>(
+  items: T[],
+  targetDistrictHint: string
+): T[] {
+  const origin = createDefaultGeo(targetDistrictHint);
+  const score = (item: T): number => {
+    const tMatch = item.taluk
+      ? TN_TALUKS.find((t) => t.nameEn.toLowerCase() === item.taluk?.toLowerCase())
+      : undefined;
+    if (tMatch && tMatch.approxLat !== undefined && tMatch.approxLng !== undefined) {
+      return haversineKm(origin.approxLat, origin.approxLng, tMatch.approxLat, tMatch.approxLng);
+    }
+    const dMatch = TN_38_DISTRICTS.find((d) => d.nameEn.toLowerCase() === item.district.toLowerCase());
+    if (dMatch) {
+      return haversineKm(origin.approxLat, origin.approxLng, dMatch.approxLat, dMatch.approxLng);
+    }
+    return 9999;
+  };
+  return [...items].sort((a, b) => score(a) - score(b));
+}
+
 export function formatGeoSummary(sel: GeoSelectionValue, lang: 'ta' | 'en' = 'en'): string {
   const parts: string[] = [];
   if (sel.habitationNameEn) parts.push(sel.habitationNameEn);

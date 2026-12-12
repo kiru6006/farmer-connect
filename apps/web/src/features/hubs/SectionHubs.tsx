@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Bot,
@@ -40,18 +40,19 @@ import { useEmploymentStore } from '../../store/useEmploymentStore';
 import { useExchangeStore } from '../../store/useExchangeStore';
 import { useLegalStore } from '../../store/useLegalStore';
 import { useServicesStore } from '../../store/useServicesStore';
-import { AiLivestockModule } from '../ai-livestock/AiLivestockModule';
-import { ArchitectureModule } from '../architecture/ArchitectureModule';
-import { CommunitiesModule } from '../communities/CommunitiesModule';
-import { DirectoryModule } from '../directory/DirectoryModule';
-import { EmploymentModule } from '../employment/EmploymentModule';
-import { UzhavarExchangeModule } from '../exchange/UzhavarExchangeModule';
-import { GrievancesModule } from '../grievances/GrievancesModule';
-import { HomeModule } from '../home/HomeModule';
-import { LegalServicesModule } from '../legal/LegalServicesModule';
-import { MarketplaceWaterModule } from '../marketplace/MarketplaceWaterModule';
-import { SchemesModule } from '../schemes/SchemesModule';
-import { FarmerServicesModule } from '../services/FarmerServicesModule';
+
+const AiLivestockModule = lazy(() => import('../ai-livestock/AiLivestockModule').then((m) => ({ default: m.AiLivestockModule })));
+const ArchitectureModule = lazy(() => import('../architecture/ArchitectureModule').then((m) => ({ default: m.ArchitectureModule })));
+const CommunitiesModule = lazy(() => import('../communities/CommunitiesModule').then((m) => ({ default: m.CommunitiesModule })));
+const DirectoryModule = lazy(() => import('../directory/DirectoryModule').then((m) => ({ default: m.DirectoryModule })));
+const EmploymentModule = lazy(() => import('../employment/EmploymentModule').then((m) => ({ default: m.EmploymentModule })));
+const UzhavarExchangeModule = lazy(() => import('../exchange/UzhavarExchangeModule').then((m) => ({ default: m.UzhavarExchangeModule })));
+const GrievancesModule = lazy(() => import('../grievances/GrievancesModule').then((m) => ({ default: m.GrievancesModule })));
+const HomeModule = lazy(() => import('../home/HomeModule').then((m) => ({ default: m.HomeModule })));
+const LegalServicesModule = lazy(() => import('../legal/LegalServicesModule').then((m) => ({ default: m.LegalServicesModule })));
+const MarketplaceWaterModule = lazy(() => import('../marketplace/MarketplaceWaterModule').then((m) => ({ default: m.MarketplaceWaterModule })));
+const SchemesModule = lazy(() => import('../schemes/SchemesModule').then((m) => ({ default: m.SchemesModule })));
+const FarmerServicesModule = lazy(() => import('../services/FarmerServicesModule').then((m) => ({ default: m.FarmerServicesModule })));
 
 export function MarketHub() {
   const { lang, subView } = useAppStore();
