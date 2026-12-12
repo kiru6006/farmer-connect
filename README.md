@@ -15,7 +15,8 @@
 | [docs/01-implementation-plan-and-ai-sdlc.md](./docs/01-implementation-plan-and-ai-sdlc.md) | Master Implementation Plan, ADRs, Tech Stack/Theme Lock & AI-SDLC |
 | [docs/02-high-level-design.md](./docs/02-high-level-design.md) | High-Level Design (C4 Context/Container, Trust Graph, Deterministic Rules, AI Gateway, DPDP Security) |
 | [docs/03-low-level-design.md](./docs/03-low-level-design.md) | Low-Level Design (PostgreSQL/PostGIS DDL, State Machines, REST/WS Contracts, React 19 Architecture) |
-| [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Release Tracker (R0–R5), Legal Checklist & External Data Dependencies |
+| [docs/DOC-25-FARMER-LEGAL-CONNECT.md](./docs/DOC-25-FARMER-LEGAL-CONNECT.md) | Farmer Legal Services & Compensation Connect Specification (உழவர் சட்ட உதவி மையம்) |
+| [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Release Tracker (R0–R5, Employment v3.1, Legal DOC-25), Legal Checklist & External Data Dependencies |
 
 ## Quick Start
 
