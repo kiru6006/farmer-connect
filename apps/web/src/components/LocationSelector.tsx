@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { AlertTriangle, Crosshair, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, Crosshair, Filter, MapPin, Search, ShieldCheck } from 'lucide-react';
 import {
   detectGpsDistrictMismatch,
   formatGeoSummary,
@@ -15,6 +15,13 @@ import {
   type GeoSearchHit,
   type GeoSelectionValue,
 } from '../data/tnGeoMaster';
+import {
+  filterCategorizedLocalities,
+  loadTnDistrictLocalities,
+  type LgdDistrictDetail,
+  type LgdLocalityRecord,
+  type LocalityCategory,
+} from '../lib/tnGeoLoader';
 import { useAppStore } from '../store/useAppStore';
 
 interface LocationSelectorProps {
@@ -27,6 +34,51 @@ export function LocationSelector({ value, onChange, compact = false }: LocationS
   const { lang } = useAppStore();
   const [query, setQuery] = useState('');
   const [gpsStatus, setGpsStatus] = useState('');
+  const [lgdDetail, setLgdDetail] = useState<LgdDistrictDetail | null>(null);
+  const [lgdCategory, setLgdCategory] = useState<LocalityCategory>('village_panchayat');
+  const [lgdTalukCode, setLgdTalukCode] = useState('');
+  const [lgdQuery, setLgdQuery] = useState('');
+
+  const selectedDistrict = useMemo(() => getDistrictById(value.districtId), [value.districtId]);
+
+  useEffect(() => {
+    let active = true;
+    setLgdTalukCode('');
+    setLgdQuery('');
+    if (!selectedDistrict?.lgdCode) {
+      setLgdDetail(null);
+      return;
+    }
+    loadTnDistrictLocalities(selectedDistrict.lgdCode).then((data) => {
+      if (active) setLgdDetail(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedDistrict?.lgdCode]);
+
+  const lgdMatches = useMemo(() => {
+    if (!lgdDetail) return [];
+    return filterCategorizedLocalities(lgdDetail, {
+      category: lgdCategory,
+      talukCode: lgdTalukCode,
+      query: lgdQuery,
+      limit: 18,
+    });
+  }, [lgdDetail, lgdCategory, lgdTalukCode, lgdQuery]);
+
+  const handleSelectLgdLocality = (rec: LgdLocalityRecord) => {
+    const taluk = lgdDetail?.taluks.find((t) => t.code === rec.talukCode);
+    onChange({
+      ...value,
+      areaType: rec.category === 'town_panchayat_urban' ? 'URBAN' : 'RURAL',
+      talukId: taluk ? `LGD-T-${taluk.code}` : value.talukId,
+      talukNameEn: taluk?.nameEn || value.talukNameEn,
+      wardOrLocality: `${rec.nameEn}${rec.pincode ? ` (${rec.pincode})` : ''}`,
+      approxLat: rec.approxLat ?? value.approxLat,
+      approxLng: rec.approxLng ?? value.approxLng,
+    });
+  };
 
   const searchHits = useMemo(() => (query.trim().length >= 2 ? searchGeoLocations(query, 8) : []), [query]);
 
@@ -374,6 +426,90 @@ export function LocationSelector({ value, onChange, compact = false }: LocationS
           className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
         />
       </div>
+
+      {/* Categorized LGD Village / Town Panchayat Finder (Lazy-Loaded per District) */}
+      {lgdDetail && (
+        <div className="rounded-lg border border-slate-200 bg-white p-2.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+            <span className="font-bold text-slate-800 inline-flex items-center gap-1">
+              <Filter className="h-3 w-3 text-rose-800" />
+              {lang === 'ta'
+                ? `${lgdDetail.district.nameTa} — வகை வாரியாகத் தேடு (${lgdDetail.taluks.length} தாலுகாக்கள்)`
+                : `${lgdDetail.district.nameEn} LGD Directory (${lgdDetail.taluks.length} Taluks)`}
+            </span>
+            <div className="flex flex-wrap gap-1">
+              {(
+                [
+                  ['village_panchayat', lang === 'ta' ? `கிராமம் (${lgdDetail.district.counts.village_panchayat})` : `Village (${lgdDetail.district.counts.village_panchayat})`],
+                  ['town_panchayat_urban', lang === 'ta' ? `பேரூராட்சி/நகரம் (${lgdDetail.district.counts.town_panchayat_urban})` : `Town/Urban (${lgdDetail.district.counts.town_panchayat_urban})`],
+                  ['reserved_forest', lang === 'ta' ? `வனம் (${lgdDetail.district.counts.reserved_forest})` : `Forest (${lgdDetail.district.counts.reserved_forest})`],
+                  ['all', lang === 'ta' ? 'அனைத்தும்' : 'All'],
+                ] as const
+              ).map(([catKey, label]) => (
+                <button
+                  key={catKey}
+                  type="button"
+                  onClick={() => setLgdCategory(catKey)}
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
+                    lgdCategory === catKey
+                      ? 'bg-emerald-700 text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <select
+              aria-label="LGD Taluk Filter"
+              value={lgdTalukCode}
+              onChange={(e) => {
+                setLgdTalukCode(e.target.value);
+                const t = lgdDetail.taluks.find((x) => x.code === e.target.value);
+                if (t) {
+                  onChange({ ...value, talukId: `LGD-T-${t.code}`, talukNameEn: t.nameEn });
+                }
+              }}
+              className="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs"
+            >
+              <option value="">
+                {lang === 'ta' ? `அனைத்து தாலுகாக்கள் (${lgdDetail.taluks.length})` : `All Taluks (${lgdDetail.taluks.length})`}
+              </option>
+              {lgdDetail.taluks.map((t) => (
+                <option key={t.code} value={t.code}>
+                  {t.nameTa} · {t.nameEn} ({t.counts.village_panchayat + t.counts.town_panchayat_urban})
+                </option>
+              ))}
+            </select>
+            <input
+              type="search"
+              value={lgdQuery}
+              onChange={(e) => setLgdQuery(e.target.value)}
+              placeholder={lang === 'ta' ? 'கிராமம் / பேரூராட்சி / அஞ்சல் குறியீடு...' : 'Filter village, town, or pincode...'}
+              className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs"
+            />
+          </div>
+
+          {lgdMatches.length > 0 && (
+            <div className="flex flex-wrap gap-1 max-h-28 overflow-y-auto pt-0.5">
+              {lgdMatches.map((m) => (
+                <button
+                  key={m.code}
+                  type="button"
+                  onClick={() => handleSelectLgdLocality(m)}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-800 hover:border-rose-400 hover:bg-rose-50 cursor-pointer"
+                >
+                  <span className="font-semibold">{lang === 'ta' ? m.nameTa : m.nameEn}</span>
+                  {m.pincode && <span className="ml-1 text-[10px] text-slate-500">{m.pincode}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Summary & Privacy Guarantee */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 text-[11px] border border-slate-200">

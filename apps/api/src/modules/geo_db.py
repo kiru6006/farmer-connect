@@ -1,8 +1,18 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 from src.core.store import utc_now
+
+_LGD_SUMMARY_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "data"
+    / "geographic"
+    / "processed"
+    / "tn_lgd_categorized_summary.json"
+)
 
 
 # Complete 38 official Tamil Nadu districts with LGD codes, Tamil names, aliases & approx centroids
@@ -96,23 +106,31 @@ class GeoMasterStore:
             {"id": "TN-T-KRI-08", "district_id": "TN-D-KRISHNAGIRI", "revenue_division_id": "TN-RD-KRI-02", "official_code": "057708", "name_en": "Anchetty", "name_ta": "அஞ்செட்டி", "approx_lat": 12.3450, "approx_lng": 77.7420, "status": "ACTIVE", "source": "Krishnagiri District Collectorate"},
         ]
 
-        # Seed district-headquarter revenue taluks for remaining 36 districts so every district has valid taluk entries
-        for d in self.districts:
-            if d["id"] not in ("TN-D-DHARMAPURI", "TN-D-KRISHNAGIRI"):
+        # Load all real official LGD taluks for the remaining 36 districts from processed LGD dataset
+        lgd_to_district = {d["lgd_code"]: d for d in self.districts}
+        if _LGD_SUMMARY_PATH.exists():
+            lgd_summary = json.loads(_LGD_SUMMARY_PATH.read_text(encoding="utf-8"))
+            self.lgd_counts: dict[str, Any] = lgd_summary.get("counts", {})
+            for t in lgd_summary.get("taluks", []):
+                dist = lgd_to_district.get(t["districtCode"])
+                if not dist or dist["id"] in ("TN-D-DHARMAPURI", "TN-D-KRISHNAGIRI"):
+                    continue
                 self.taluks.append(
                     {
-                        "id": f"TN-T-{d['lgd_code']}-01",
-                        "district_id": d["id"],
+                        "id": f"TN-T-LGD-{t['code']}",
+                        "district_id": dist["id"],
                         "revenue_division_id": None,
-                        "official_code": f"{d['lgd_code']}01",
-                        "name_en": d["name_en"],
-                        "name_ta": d["name_ta"],
-                        "approx_lat": d["approx_lat"],
-                        "approx_lng": d["approx_lng"],
+                        "official_code": t["code"],
+                        "name_en": t["nameEn"],
+                        "name_ta": t["nameTa"],
+                        "approx_lat": dist["approx_lat"],
+                        "approx_lng": dist["approx_lng"],
                         "status": "ACTIVE",
-                        "source": "TN Revenue Administration (HQ Taluk Seed)",
+                        "source": "LGD (lgdirectory.gov.in via india-village-finder)",
                     }
                 )
+        else:
+            self.lgd_counts = {}
 
         # Rural Local Government Hierarchy (SEPARATE from Revenue Taluks)
         # Note: Dharmapuri has 8 Development Blocks (Morappur & Kadathur exist as blocks though not separate taluks!)

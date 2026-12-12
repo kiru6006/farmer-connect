@@ -9,6 +9,7 @@ import {
   TN_URBAN_LOCAL_BODIES,
 } from '../data/tnGeoMaster';
 import { resolveApproxCoords } from '../components/LocationMapPreview';
+import { filterCategorizedLocalities, type LgdDistrictDetail } from '../lib/tnGeoLoader';
 
 describe('Tamil Nadu 38-District Geographic Master', () => {
   it('contains all 38 official TN districts with Tamil, English, and unique LGD codes', () => {
@@ -56,5 +57,42 @@ describe('Tamil Nadu 38-District Geographic Master', () => {
 
     const maduraiCoords = resolveApproxCoords('Madurai');
     expect(maduraiCoords.lat).toBeCloseTo(9.9252, 2);
+  });
+
+  it('filters categorized LGD localities by category, taluk, Tamil/English name, and pincode', () => {
+    const sampleDetail: LgdDistrictDetail = {
+      district: {
+        code: '571',
+        nameEn: 'Dharmapuri',
+        nameTa: 'தருமபுரி',
+        talukCount: 1,
+        counts: { village_panchayat: 1, town_panchayat_urban: 1, reserved_forest: 1 },
+      },
+      taluks: [
+        {
+          code: '5872',
+          districtCode: '571',
+          nameEn: 'Nallampalli',
+          nameTa: 'நல்லம்பள்ளி',
+          counts: { village_panchayat: 1, town_panchayat_urban: 1, reserved_forest: 1 },
+        },
+      ],
+      categories: {
+        village_panchayat: [['634001', '5872', 'Adhiyamankottai', 'அதியமான்கோட்டை', '636807', 12.06, 78.14]],
+        town_panchayat_urban: [['634002', '5872', 'Nallampalli (Ct)', 'நல்லம்பள்ளி', '636807']],
+        reserved_forest: [['634003', '5872', 'Thoppur R.F.', 'தொப்பூர் வனம்', '636352']],
+      },
+    };
+    const ruralOnly = filterCategorizedLocalities(sampleDetail, { category: 'village_panchayat' });
+    expect(ruralOnly.length).toBe(1);
+    expect(ruralOnly[0].nameEn).toBe('Adhiyamankottai');
+
+    const urbanOnly = filterCategorizedLocalities(sampleDetail, { category: 'town_panchayat_urban' });
+    expect(urbanOnly.length).toBe(1);
+    expect(urbanOnly[0].nameEn).toContain('Nallampalli');
+
+    const byPin = filterCategorizedLocalities(sampleDetail, { category: 'all', query: '636352' });
+    expect(byPin.length).toBe(1);
+    expect(byPin[0].category).toBe('reserved_forest');
   });
 });
