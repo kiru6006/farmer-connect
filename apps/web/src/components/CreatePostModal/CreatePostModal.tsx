@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CalendarClock,
@@ -48,6 +48,18 @@ function createDefaultGeo(districtKey: string): GeoSelectionValue {
   };
 }
 
+const DEFAULT_SPECS: Record<string, string> = {
+  unit: 'kg',
+  priceUnit: 'per kg',
+  grade: 'Grade A',
+  farmingMethod: 'Conventional',
+  negotiable: 'Yes',
+  deliveryPref: 'Farm Pickup / Delivery',
+  serviceCategory: 'Machinery Rental',
+  urgency: 'Normal',
+  transportMode: 'Need Transport',
+};
+
 function buildInitialDraft(category: PostCategoryKey, districtKey: string): PostComposerDraft {
   return {
     category,
@@ -56,17 +68,7 @@ function buildInitialDraft(category: PostCategoryKey, districtKey: string): Post
     scheduleDateTime: '2026-12-16T08:00',
     geo: createDefaultGeo(districtKey),
     media: [],
-    specs: {
-      unit: 'kg',
-      priceUnit: 'per kg',
-      grade: 'Grade A',
-      farmingMethod: 'Conventional',
-      negotiable: 'Yes',
-      deliveryPref: 'Farm Pickup / Delivery',
-      serviceCategory: 'Machinery Rental',
-      urgency: 'Normal',
-      transportMode: 'Need Transport',
-    },
+    specs: { ...DEFAULT_SPECS },
     contactPref: 'CALL_AFTER_CONSENT',
   };
 }
@@ -88,9 +90,10 @@ export function CreatePostModal({
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit');
   const [showUnsavedWarn, setShowUnsavedWarn] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && !wasOpenRef.current) {
       setDraft(editingDraft ? editingDraft : buildInitialDraft(initialCategory, district));
       setErrors({});
       setDirty(false);
@@ -98,6 +101,7 @@ export function CreatePostModal({
       setIsSubmitting(false);
       setMobileView('edit');
     }
+    wasOpenRef.current = open;
   }, [open, initialCategory, editingDraft, district]);
 
   if (!open) return null;
@@ -121,17 +125,7 @@ export function CreatePostModal({
     setDraft((prev) => ({
       ...prev,
       category: nextCat,
-      specs: {
-        unit: 'kg',
-        priceUnit: 'per kg',
-        grade: 'Grade A',
-        farmingMethod: 'Conventional',
-        negotiable: 'Yes',
-        deliveryPref: 'Farm Pickup / Delivery',
-        serviceCategory: 'Machinery Rental',
-        urgency: 'Normal',
-        transportMode: 'Need Transport',
-      },
+      specs: { ...DEFAULT_SPECS },
     }));
   };
 
@@ -160,10 +154,8 @@ export function CreatePostModal({
     setIsSubmitting(true);
     onPublish(draft);
     setDirty(false);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      onClose();
-    }, 120);
+    setIsSubmitting(false);
+    onClose();
   };
 
   // Build concise preview chips from current category specs

@@ -121,7 +121,7 @@ const INITIAL_EXCHANGE: ExchangeState = {
       villageApprox: 'Karimangalam (Approx)',
       interestedCount: 4,
       isDemo: true,
-      createdAt: '2026-12-12',
+      createdAt: '2026-12-12T09:15:00+05:30',
     },
     {
       id: 'EX-DEMO-2',
@@ -138,7 +138,7 @@ const INITIAL_EXCHANGE: ExchangeState = {
       villageApprox: 'Mallapuram (Approx)',
       interestedCount: 6,
       isDemo: true,
-      createdAt: '2026-12-12',
+      createdAt: '2026-12-12T09:15:00+05:30',
     },
   ],
   produceLots: [

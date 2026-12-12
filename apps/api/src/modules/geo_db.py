@@ -1,12 +1,8 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from typing import Any
-from uuid import uuid4
 
-
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+from src.core.store import utc_now
 
 
 # Complete 38 official Tamil Nadu districts with LGD codes, Tamil names, aliases & approx centroids
@@ -185,7 +181,7 @@ class GeoMasterStore:
                 "records_rejected": 0,
                 "status": "COMPLETED",
                 "source": "TN Revenue Administration / LGD",
-                "imported_at": _utc_now(),
+                "imported_at": utc_now(),
             }
         ]
 

@@ -23,40 +23,59 @@ export function MediaUploader({ items, onChange, lang }: MediaUploaderProps) {
     if (!fileList || fileList.length === 0) return;
     setErrorMsg('');
     const files = Array.from(fileList);
+    const validFiles: Array<{ file: File; kind: 'image' | 'video' }> = [];
 
-    files.forEach((file) => {
+    for (const file of files) {
       const isImg = ALLOWED_IMAGES.includes(file.type);
       const isVid = ALLOWED_VIDEOS.includes(file.type);
       if (!isImg && !isVid) {
         setErrorMsg(`Unsupported format (${file.name}). Use JPG, PNG, WEBP, MP4, or WEBM.`);
-        return;
+        continue;
       }
       if (isImg && file.size > MAX_IMAGE_BYTES) {
         setErrorMsg(`Image ${file.name} exceeds 5 MB limit.`);
-        return;
+        continue;
       }
       if (isVid && file.size > MAX_VIDEO_BYTES) {
         setErrorMsg(`Video ${file.name} exceeds 25 MB limit.`);
-        return;
+        continue;
       }
+      validFiles.push({ file, kind: isImg ? 'image' : 'video' });
+    }
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result !== 'string') return;
-        const newItem: PostMediaItem = {
-          id: `MED-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          kind: isImg ? 'image' : 'video',
-          name: file.name,
-          dataUrl: reader.result,
-          sizeBytes: file.size,
-          caption: '',
-        };
-        onChange([...items, newItem]);
-      };
-      reader.onerror = () => {
-        setErrorMsg(`Could not read ${file.name}. Please try again.`);
-      };
-      reader.readAsDataURL(file);
+    if (validFiles.length === 0) return;
+
+    Promise.all(
+      validFiles.map(
+        ({ file, kind }) =>
+          new Promise<PostMediaItem | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (typeof reader.result !== 'string') {
+                resolve(null);
+                return;
+              }
+              resolve({
+                id: `MED-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                kind,
+                name: file.name,
+                dataUrl: reader.result,
+                sizeBytes: file.size,
+                caption: '',
+              });
+            };
+            reader.onerror = () => {
+              setErrorMsg(`Could not read ${file.name}. Please try again.`);
+              resolve(null);
+            };
+            reader.readAsDataURL(file);
+          })
+      )
+    ).then((loaded) => {
+      const nextItems = loaded.filter((x): x is PostMediaItem => x !== null);
+      if (nextItems.length > 0) {
+        onChange([...items, ...nextItems]);
+      }
     });
   };
 

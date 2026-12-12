@@ -7,16 +7,17 @@ export interface ApproxCoords {
   label: string;
 }
 
+// Pre-sorted once at module scope: specific sub-district taluks before district-headquarter names
+const SORTED_TALUKS = [...TN_TALUKS].sort((a, b) => {
+  const aIsHq = TN_38_DISTRICTS.some((d) => d.nameEn === a.nameEn) ? 1 : 0;
+  const bIsHq = TN_38_DISTRICTS.some((d) => d.nameEn === b.nameEn) ? 1 : 0;
+  if (aIsHq !== bIsHq) return aIsHq - bIsHq;
+  return b.nameEn.length - a.nameEn.length;
+});
+
 export function resolveApproxCoords(locationText: string): ApproxCoords {
   const low = locationText.toLowerCase();
-  // Prefer specific sub-district taluks before district-headquarter names (e.g. Karimangalam before Dharmapuri)
-  const sortedTaluks = [...TN_TALUKS].sort((a, b) => {
-    const aIsHq = TN_38_DISTRICTS.some((d) => d.nameEn === a.nameEn) ? 1 : 0;
-    const bIsHq = TN_38_DISTRICTS.some((d) => d.nameEn === b.nameEn) ? 1 : 0;
-    if (aIsHq !== bIsHq) return aIsHq - bIsHq;
-    return b.nameEn.length - a.nameEn.length;
-  });
-  for (const t of sortedTaluks) {
+  for (const t of SORTED_TALUKS) {
     if (
       t.approxLat !== undefined &&
       t.approxLng !== undefined &&
