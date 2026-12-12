@@ -27,6 +27,12 @@ import {
 } from '../../lib/voiceParser';
 import { useAppStore } from '../../store/useAppStore';
 import { useExchangeStore } from '../../store/useExchangeStore';
+import {
+  AskExpertTab,
+  ExpertsNurseriesTab,
+  MyPostsAndAnalyticsTab,
+  SharedTransportTab,
+} from './ExchangeSubTabs';
 
 type ExchangeTab = 'feed' | 'produce' | 'transport' | 'ask_expert' | 'experts' | 'my_posts';
 
@@ -395,12 +401,10 @@ export function UzhavarExchangeModule() {
         </div>
       )}
 
-      {/* Placeholder hooks for Phase X3 tabs */}
-      {(tab === 'transport' || tab === 'ask_expert' || tab === 'experts' || tab === 'my_posts') && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
-          Loading {tab} panel...
-        </div>
-      )}
+      {tab === 'transport' && <SharedTransportTab />}
+      {tab === 'ask_expert' && <AskExpertTab />}
+      {tab === 'experts' && <ExpertsNurseriesTab />}
+      {tab === 'my_posts' && <MyPostsAndAnalyticsTab />}
     </div>
   );
 }
