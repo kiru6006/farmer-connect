@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { formatPostDateTime } from '../LocationMapPreview';
 import { LocationSelector } from '../LocationSelector';
-import { formatGeoSummary, TN_38_DISTRICTS, type GeoSelectionValue } from '../../data/tnGeoMaster';
+import { createDefaultGeo, formatGeoSummary } from '../../data/tnGeoMaster';
 import { useAppStore } from '../../store/useAppStore';
 import { MediaUploader } from './MediaUploader';
 import {
@@ -31,21 +31,6 @@ interface CreatePostModalProps {
   onClose: () => void;
   onSaveDraft: (draft: PostComposerDraft) => void;
   onPublish: (draft: PostComposerDraft) => void;
-}
-
-function createDefaultGeo(districtKey: string): GeoSelectionValue {
-  const match =
-    TN_38_DISTRICTS.find((d) => d.nameEn.toUpperCase() === districtKey.toUpperCase()) ||
-    TN_38_DISTRICTS.find((d) => d.id === 'TN-D-DHARMAPURI') ||
-    TN_38_DISTRICTS[0];
-  return {
-    areaType: 'RURAL',
-    districtId: match.id,
-    districtNameEn: match.nameEn,
-    districtNameTa: match.nameTa,
-    approxLat: match.approxLat,
-    approxLng: match.approxLng,
-  };
 }
 
 const DEFAULT_SPECS: Record<string, string> = {

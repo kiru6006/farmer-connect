@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
+import { newId } from '../lib/id';
 
 export type AppStatus = 'SUBMITTED' | 'SHORTLISTED' | 'INTERVIEW' | 'OFFERED' | 'JOINED' | 'WITHDRAWN';
 export type LocationScope = 'LOCAL' | 'DISTRICT' | 'INTERSTATE' | 'REMOTE';
@@ -190,30 +192,12 @@ const EMPTY_STATE: PersistedState = {
   auditLogs: [],
 };
 
-function loadInitial(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY_STATE;
-    return { ...EMPTY_STATE, ...JSON.parse(raw) };
-  } catch {
-    return EMPTY_STATE;
-  }
-}
-
 export function EmploymentProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<PersistedState>(loadInitial);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [state]);
+  const [state, setState] = usePersistentState<PersistedState>(STORAGE_KEY, EMPTY_STATE);
 
   const appendAudit = (prev: PersistedState, actorRole: string, action: string, entityType: string, entityId: string, detail = ''): EmploymentAuditLog[] => [
     {
-      id: `AUD-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: newId('AUD'),
       actorRole,
       action,
       entityType,

@@ -22,11 +22,11 @@ import {
 } from 'lucide-react';
 import { CreatePostModal } from '../../components/CreatePostModal/CreatePostModal';
 import {
-  getCategoryMeta,
+  draftToPostPayload,
   type PostComposerDraft,
 } from '../../components/CreatePostModal/postComposerConfig';
 import {
-  formatGeoSummary,
+  createDefaultGeo,
   TN_38_DISTRICTS,
   TN_DEVELOPMENT_BLOCKS,
   TN_HABITATIONS,
@@ -167,9 +167,6 @@ export function MyFarmHub() {
   const myPublished = posts.filter((p) => p.status !== 'DRAFT');
 
   const openEditForPost = (p: (typeof posts)[number]) => {
-    const fallbackDistrict =
-      TN_38_DISTRICTS.find((d) => d.nameEn.toLowerCase() === p.district.toLowerCase()) ||
-      TN_38_DISTRICTS.find((d) => d.id === 'TN-D-DHARMAPURI')!;
     setEditingPostId(p.id);
     setEditingDraft({
       id: p.id,
@@ -177,14 +174,7 @@ export function MyFarmHub() {
       title: p.title,
       body: p.summary,
       scheduleDateTime: p.scheduleDateTime || '2026-12-16T08:00',
-      geo: p.geo || {
-        areaType: 'RURAL',
-        districtId: fallbackDistrict.id,
-        districtNameEn: fallbackDistrict.nameEn,
-        districtNameTa: fallbackDistrict.nameTa,
-        approxLat: fallbackDistrict.approxLat,
-        approxLng: fallbackDistrict.approxLng,
-      },
+      geo: p.geo || createDefaultGeo(p.district),
       media: p.media || [],
       specs: p.specs || {
         cropName: p.cropOrItem || '',
@@ -197,79 +187,19 @@ export function MyFarmHub() {
     setComposerOpen(true);
   };
 
-  const handleSaveDraft = (d: PostComposerDraft) => {
-    const meta = getCategoryMeta(d.category);
+  const saveOrPublish = (d: PostComposerDraft, status: 'DRAFT' | 'PUBLISHED') => {
+    const payload = draftToPostPayload(d, status, lang === 'ta' ? 'நீங்கள்' : 'You');
     if (editingPostId) {
-      updatePost(editingPostId, {
-        postType: meta.legacyPostType,
-        categoryKey: d.category,
-        status: 'DRAFT',
-        title: d.title.trim() || `${meta.labelEn} Draft`,
-        summary: d.body.trim(),
-        district: d.geo.districtNameEn,
-        villageApprox: formatGeoSummary(d.geo, 'en'),
-        geo: d.geo,
-        scheduleDateTime: d.scheduleDateTime,
-        media: d.media,
-        specs: d.specs,
-      });
+      updatePost(editingPostId, payload);
     } else {
-      addPost({
-        postType: meta.legacyPostType,
-        categoryKey: d.category,
-        status: 'DRAFT',
-        ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
-        title: d.title.trim() || `${meta.labelEn} Draft`,
-        summary: d.body.trim(),
-        district: d.geo.districtNameEn,
-        talukOrBlock: d.geo.blockNameEn || d.geo.talukNameEn || d.geo.districtNameEn,
-        villageApprox: formatGeoSummary(d.geo, 'en'),
-        geo: d.geo,
-        scheduleDateTime: d.scheduleDateTime,
-        media: d.media,
-        specs: d.specs,
-      });
+      addPost(payload);
     }
     setEditingPostId(null);
     setEditingDraft(null);
   };
 
-  const handlePublish = (d: PostComposerDraft) => {
-    const meta = getCategoryMeta(d.category);
-    if (editingPostId) {
-      updatePost(editingPostId, {
-        postType: meta.legacyPostType,
-        categoryKey: d.category,
-        status: 'PUBLISHED',
-        title: d.title.trim(),
-        summary: d.body.trim(),
-        district: d.geo.districtNameEn,
-        villageApprox: formatGeoSummary(d.geo, 'en'),
-        geo: d.geo,
-        scheduleDateTime: d.scheduleDateTime,
-        media: d.media,
-        specs: d.specs,
-      });
-    } else {
-      addPost({
-        postType: meta.legacyPostType,
-        categoryKey: d.category,
-        status: 'PUBLISHED',
-        ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
-        title: d.title.trim(),
-        summary: d.body.trim(),
-        district: d.geo.districtNameEn,
-        talukOrBlock: d.geo.blockNameEn || d.geo.talukNameEn || d.geo.districtNameEn,
-        villageApprox: formatGeoSummary(d.geo, 'en'),
-        geo: d.geo,
-        scheduleDateTime: d.scheduleDateTime,
-        media: d.media,
-        specs: d.specs,
-      });
-    }
-    setEditingPostId(null);
-    setEditingDraft(null);
-  };
+  const handleSaveDraft = (d: PostComposerDraft) => saveOrPublish(d, 'DRAFT');
+  const handlePublish = (d: PostComposerDraft) => saveOrPublish(d, 'PUBLISHED');
 
   return (
     <div className="space-y-4">
@@ -368,13 +298,35 @@ export function MyFarmHub() {
                       >
                         <Send className="h-3 w-3" /> Publish
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(d.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1 font-bold text-red-700 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" /> Delete
-                      </button>
+                      {confirmDeleteId === d.id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deletePost(d.id);
+                              setConfirmDeleteId(null);
+                            }}
+                            className="rounded-lg bg-red-600 px-2 py-1 font-bold text-white cursor-pointer"
+                          >
+                            Confirm Delete
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(d.id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1 font-bold text-red-700 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" /> Delete
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}

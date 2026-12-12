@@ -20,14 +20,14 @@ import {
 } from 'lucide-react';
 import { CreatePostModal } from '../../components/CreatePostModal/CreatePostModal';
 import {
-  getCategoryMeta,
+  draftToPostPayload,
   type PostCategoryKey,
   type PostComposerDraft,
   type PostMediaItem,
 } from '../../components/CreatePostModal/postComposerConfig';
 import { renderSafeFormattedText } from '../../components/CreatePostModal/RichTextEditor';
 import { formatPostDateTime, LocationMapPreview } from '../../components/LocationMapPreview';
-import { formatGeoSummary, TN_38_DISTRICTS } from '../../data/tnGeoMaster';
+import { createDefaultGeo, formatGeoSummary } from '../../data/tnGeoMaster';
 import { PILOT_COMMUNITIES, VERIFIED_SCHEMES } from '../../data/pilotData';
 import {
   parseFarmerVoiceTranscript,
@@ -51,16 +51,6 @@ type FeedChip =
   | 'community'
   | 'government';
 
-type ComposerAction =
-  | 'I Have Produce'
-  | 'I Need Products'
-  | 'I Need a Service'
-  | 'I Offer a Service'
-  | 'Transport'
-  | 'Find Workers'
-  | 'Ask an Expert'
-  | 'Community Post';
-
 interface UnifiedFeedCard {
   id: string;
   chip: Exclude<FeedChip, 'for_you' | 'nearby'>;
@@ -82,17 +72,6 @@ interface UnifiedFeedCard {
   exchangePostId?: string;
   media?: PostMediaItem[];
 }
-
-const ACTION_TO_CATEGORY: Record<ComposerAction, PostCategoryKey> = {
-  'I Have Produce': 'sell_produce',
-  'I Need Products': 'buy_products',
-  'I Need a Service': 'need_service',
-  'I Offer a Service': 'offer_service',
-  Transport: 'transport',
-  'Find Workers': 'employment',
-  'Ask an Expert': 'ask_expert',
-  'Community Post': 'community',
-};
 
 export function FarmerFeedModule() {
   const {
@@ -130,20 +109,15 @@ export function FarmerFeedModule() {
 
   const handleVoiceFill = () => {
     const ext = parseFarmerVoiceTranscript(SAMPLE_TAMIL_VOICE);
-    const dpi = TN_38_DISTRICTS.find((d) => d.id === 'TN-D-DHARMAPURI')!;
     setVoicePrefillDraft({
       category: 'transport',
       title: `${ext.produce} ${ext.quantityKg} kg — ${ext.taluk} → ${ext.destination}`,
       body: ext.transcript,
       scheduleDateTime: '2026-12-16T07:00',
       geo: {
+        ...createDefaultGeo('DHARMAPURI'),
         areaType: 'REVENUE',
-        districtId: dpi.id,
-        districtNameEn: dpi.nameEn,
-        districtNameTa: dpi.nameTa,
         talukNameEn: ext.taluk || 'Karimangalam',
-        approxLat: dpi.approxLat,
-        approxLng: dpi.approxLng,
       },
       media: [],
       specs: {
@@ -159,31 +133,11 @@ export function FarmerFeedModule() {
   };
 
   const handleModalSaveDraft = (draft: PostComposerDraft) => {
-    const meta = getCategoryMeta(draft.category);
-    addPost({
-      postType: meta.legacyPostType,
-      categoryKey: draft.category,
-      status: 'DRAFT',
-      ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
-      title: draft.title.trim() || `${meta.labelEn} Draft`,
-      summary: draft.body.trim(),
-      cropOrItem: draft.specs.cropName || draft.specs.productRequired || draft.specs.cropOrLivestock,
-      quantity: draft.specs.quantity ? Number(draft.specs.quantity) : undefined,
-      unit: draft.specs.unit || 'kg',
-      userPostedPriceInr: draft.specs.price ? Number(draft.specs.price) : undefined,
-      district: draft.geo.districtNameEn,
-      talukOrBlock: draft.geo.blockNameEn || draft.geo.talukNameEn || draft.geo.districtNameEn,
-      villageApprox: formatGeoSummary(draft.geo, 'en'),
-      geo: draft.geo,
-      scheduleDateTime: draft.scheduleDateTime,
-      media: draft.media,
-      specs: draft.specs,
-    });
+    addPost(draftToPostPayload(draft, 'DRAFT', lang === 'ta' ? 'நீங்கள்' : 'You'));
     setToast(lang === 'ta' ? 'வரைவு "என் பண்ணை" பகுதியில் சேமிக்கப்பட்டது!' : 'Draft saved! View or edit it in My Farm.');
   };
 
   const handleModalPublish = (draft: PostComposerDraft) => {
-    const meta = getCategoryMeta(draft.category);
     if (draft.category === 'need_service') {
       createServiceReq({
         farmerName: lang === 'ta' ? 'விவசாயி' : 'Farmer',
@@ -204,25 +158,7 @@ export function FarmerFeedModule() {
         `${draft.title.trim()} — ${draft.body.trim()}`
       );
     }
-    addPost({
-      postType: meta.legacyPostType,
-      categoryKey: draft.category,
-      status: 'PUBLISHED',
-      ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
-      title: draft.title.trim(),
-      summary: draft.body.trim(),
-      cropOrItem: draft.specs.cropName || draft.specs.productRequired || draft.specs.cropOrLivestock,
-      quantity: draft.specs.quantity ? Number(draft.specs.quantity) : undefined,
-      unit: draft.specs.unit || 'kg',
-      userPostedPriceInr: draft.specs.price ? Number(draft.specs.price) : undefined,
-      district: draft.geo.districtNameEn,
-      talukOrBlock: draft.geo.blockNameEn || draft.geo.talukNameEn || draft.geo.districtNameEn,
-      villageApprox: formatGeoSummary(draft.geo, 'en'),
-      geo: draft.geo,
-      scheduleDateTime: draft.scheduleDateTime,
-      media: draft.media,
-      specs: draft.specs,
-    });
+    addPost(draftToPostPayload(draft, 'PUBLISHED', lang === 'ta' ? 'நீங்கள்' : 'You'));
     setToast(lang === 'ta' ? 'உங்கள் பதிவு விவசாயிகள் ஊட்டத்தில் வெளியிடப்பட்டது!' : 'Post published to Farmer Community Feed!');
   };
 
@@ -422,15 +358,15 @@ export function FarmerFeedModule() {
     return true;
   });
 
-  const COMPOSER_BUTTONS: Array<{ id: ComposerAction; ta: string; en: string; icon: typeof Sprout }> = [
-    { id: 'I Have Produce', ta: 'விளைபொருள் உள்ளது', en: 'I Have Produce', icon: Sprout },
-    { id: 'I Need Products', ta: 'பொருள் தேவை', en: 'I Need Products', icon: Sprout },
-    { id: 'I Need a Service', ta: 'சேவை தேவை', en: 'I Need a Service', icon: Wrench },
-    { id: 'I Offer a Service', ta: 'சேவை வழங்குவேன்', en: 'I Offer a Service', icon: Wrench },
-    { id: 'Transport', ta: 'பகிர்வு வாகனம்', en: 'Transport', icon: Truck },
-    { id: 'Find Workers', ta: 'வேலை / ஆட்கள்', en: 'Find Workers', icon: Briefcase },
-    { id: 'Ask an Expert', ta: 'நிபுணரிடம் கேள்', en: 'Ask an Expert', icon: HelpCircle },
-    { id: 'Community Post', ta: 'சமூகப் பதிவு', en: 'Community Post', icon: Users },
+  const COMPOSER_BUTTONS: Array<{ category: PostCategoryKey; ta: string; en: string; icon: typeof Sprout }> = [
+    { category: 'sell_produce', ta: 'விளைபொருள் உள்ளது', en: 'I Have Produce', icon: Sprout },
+    { category: 'buy_products', ta: 'பொருள் தேவை', en: 'I Need Products', icon: Sprout },
+    { category: 'need_service', ta: 'சேவை தேவை', en: 'I Need a Service', icon: Wrench },
+    { category: 'offer_service', ta: 'சேவை வழங்குவேன்', en: 'I Offer a Service', icon: Wrench },
+    { category: 'transport', ta: 'பகிர்வு வாகனம்', en: 'Transport', icon: Truck },
+    { category: 'employment', ta: 'வேலை / ஆட்கள்', en: 'Find Workers', icon: Briefcase },
+    { category: 'ask_expert', ta: 'நிபுணரிடம் கேள்', en: 'Ask an Expert', icon: HelpCircle },
+    { category: 'community', ta: 'சமூகப் பதிவு', en: 'Community Post', icon: Users },
   ];
 
   const CHIPS: Array<{ id: FeedChip; ta: string; en: string }> = [
@@ -512,9 +448,9 @@ export function FarmerFeedModule() {
               const Icon = btn.icon;
               return (
                 <button
-                  key={btn.id}
+                  key={btn.category}
                   type="button"
-                  onClick={() => openComposer(ACTION_TO_CATEGORY[btn.id])}
+                  onClick={() => openComposer(btn.category)}
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-950 cursor-pointer transition-colors"
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0 text-rose-800" />

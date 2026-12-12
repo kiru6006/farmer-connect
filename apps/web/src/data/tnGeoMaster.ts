@@ -211,6 +211,28 @@ export const TN_GEO_MAPPINGS: Array<{ panchayatId: string; blockId: string; talu
   { panchayatId: 'TN-VP-DPI-008', blockId: 'TN-B-DPI-07', talukId: 'TN-T-DPI-06', verified: true },
 ];
 
+export const DEFAULT_DISTRICT: GeoDistrict =
+  TN_38_DISTRICTS.find((d) => d.id === 'TN-D-DHARMAPURI') || TN_38_DISTRICTS[0];
+
+export function createDefaultGeo(districtHint?: string): GeoSelectionValue {
+  const match = districtHint
+    ? TN_38_DISTRICTS.find(
+        (d) =>
+          d.id === districtHint ||
+          d.nameEn.toUpperCase() === districtHint.toUpperCase() ||
+          d.nameTa === districtHint
+      ) || DEFAULT_DISTRICT
+    : DEFAULT_DISTRICT;
+  return {
+    areaType: 'RURAL',
+    districtId: match.id,
+    districtNameEn: match.nameEn,
+    districtNameTa: match.nameTa,
+    approxLat: match.approxLat,
+    approxLng: match.approxLng,
+  };
+}
+
 export function getDistrictById(id: string): GeoDistrict | undefined {
   return TN_38_DISTRICTS.find((d) => d.id === id);
 }
@@ -225,23 +247,13 @@ export function resolvePanchayatContext(panchayatId: string) {
   return { panchayat, block, district, validatedTaluk };
 }
 
-export function searchGeoLocations(query: string, limit = 12): GeoSearchHit[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return [];
-  const hits: GeoSearchHit[] = [];
-  const seen = new Set<string>();
-
-  const pushHit = (hit: GeoSearchHit) => {
-    const key = `${hit.entityType}:${hit.id}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    hits.push(hit);
-  };
-
+// Pre-built flat bilingual search index (replaces 5 repeated entity loops)
+const GEO_SEARCH_INDEX: Array<{ haystack: string; hit: GeoSearchHit }> = (() => {
+  const rows: Array<{ haystack: string; hit: GeoSearchHit }> = [];
   for (const d of TN_38_DISTRICTS) {
-    const hay = [d.nameEn, d.nameTa, d.lgdCode, ...d.aliases].join(' ').toLowerCase();
-    if (hay.includes(needle)) {
-      pushHit({
+    rows.push({
+      haystack: [d.nameEn, d.nameTa, d.lgdCode, ...d.aliases].join(' ').toLowerCase(),
+      hit: {
         entityType: 'district',
         id: d.id,
         nameEn: d.nameEn,
@@ -251,90 +263,98 @@ export function searchGeoLocations(query: string, limit = 12): GeoSearchHit[] {
         districtNameTa: d.nameTa,
         areaClass: 'RURAL',
         officialCode: d.lgdCode,
-      });
-    }
+      },
+    });
   }
-
   for (const vp of TN_VILLAGE_PANCHAYATS) {
-    if (`${vp.nameEn} ${vp.nameTa} ${vp.lgdCode}`.toLowerCase().includes(needle)) {
-      const d = getDistrictById(vp.districtId);
-      if (d) {
-        pushHit({
-          entityType: 'village_panchayat',
-          id: vp.id,
-          nameEn: vp.nameEn,
-          nameTa: vp.nameTa,
-          districtId: d.id,
-          districtNameEn: d.nameEn,
-          districtNameTa: d.nameTa,
-          blockId: vp.blockId,
-          panchayatId: vp.id,
-          areaClass: 'RURAL',
-          officialCode: vp.lgdCode,
-        });
-      }
-    }
+    const d = getDistrictById(vp.districtId);
+    if (!d) continue;
+    rows.push({
+      haystack: `${vp.nameEn} ${vp.nameTa} ${vp.lgdCode}`.toLowerCase(),
+      hit: {
+        entityType: 'village_panchayat',
+        id: vp.id,
+        nameEn: vp.nameEn,
+        nameTa: vp.nameTa,
+        districtId: d.id,
+        districtNameEn: d.nameEn,
+        districtNameTa: d.nameTa,
+        blockId: vp.blockId,
+        panchayatId: vp.id,
+        areaClass: 'RURAL',
+        officialCode: vp.lgdCode,
+      },
+    });
   }
-
   for (const h of TN_HABITATIONS) {
-    if (`${h.nameEn} ${h.nameTa}`.toLowerCase().includes(needle)) {
-      const d = getDistrictById(h.districtId);
-      if (d) {
-        pushHit({
-          entityType: 'habitation',
-          id: h.id,
-          nameEn: h.nameEn,
-          nameTa: h.nameTa,
-          districtId: d.id,
-          districtNameEn: d.nameEn,
-          districtNameTa: d.nameTa,
-          blockId: h.blockId,
-          panchayatId: h.panchayatId,
-          areaClass: 'RURAL',
-        });
-      }
-    }
+    const d = getDistrictById(h.districtId);
+    if (!d) continue;
+    rows.push({
+      haystack: `${h.nameEn} ${h.nameTa}`.toLowerCase(),
+      hit: {
+        entityType: 'habitation',
+        id: h.id,
+        nameEn: h.nameEn,
+        nameTa: h.nameTa,
+        districtId: d.id,
+        districtNameEn: d.nameEn,
+        districtNameTa: d.nameTa,
+        blockId: h.blockId,
+        panchayatId: h.panchayatId,
+        areaClass: 'RURAL',
+      },
+    });
   }
-
   for (const t of TN_TALUKS) {
-    if (`${t.nameEn} ${t.nameTa}`.toLowerCase().includes(needle)) {
-      const d = getDistrictById(t.districtId);
-      if (d) {
-        pushHit({
-          entityType: 'taluk',
-          id: t.id,
-          nameEn: t.nameEn,
-          nameTa: t.nameTa,
-          districtId: d.id,
-          districtNameEn: d.nameEn,
-          districtNameTa: d.nameTa,
-          areaClass: 'REVENUE',
-          officialCode: t.officialCode,
-        });
-      }
-    }
+    const d = getDistrictById(t.districtId);
+    if (!d) continue;
+    rows.push({
+      haystack: `${t.nameEn} ${t.nameTa}`.toLowerCase(),
+      hit: {
+        entityType: 'taluk',
+        id: t.id,
+        nameEn: t.nameEn,
+        nameTa: t.nameTa,
+        districtId: d.id,
+        districtNameEn: d.nameEn,
+        districtNameTa: d.nameTa,
+        areaClass: 'REVENUE',
+        officialCode: t.officialCode,
+      },
+    });
   }
-
   for (const u of TN_URBAN_LOCAL_BODIES) {
-    if (`${u.nameEn} ${u.nameTa}`.toLowerCase().includes(needle)) {
-      const d = getDistrictById(u.districtId);
-      if (d) {
-        pushHit({
-          entityType: 'urban_local_body',
-          id: u.id,
-          nameEn: u.nameEn,
-          nameTa: u.nameTa,
-          districtId: d.id,
-          districtNameEn: d.nameEn,
-          districtNameTa: d.nameTa,
-          areaClass: 'URBAN',
-          officialCode: u.lgdCode,
-        });
-      }
+    const d = getDistrictById(u.districtId);
+    if (!d) continue;
+    rows.push({
+      haystack: `${u.nameEn} ${u.nameTa}`.toLowerCase(),
+      hit: {
+        entityType: 'urban_local_body',
+        id: u.id,
+        nameEn: u.nameEn,
+        nameTa: u.nameTa,
+        districtId: d.id,
+        districtNameEn: d.nameEn,
+        districtNameTa: d.nameTa,
+        areaClass: 'URBAN',
+        officialCode: u.lgdCode,
+      },
+    });
+  }
+  return rows;
+})();
+
+export function searchGeoLocations(query: string, limit = 12): GeoSearchHit[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  const hits: GeoSearchHit[] = [];
+  for (const row of GEO_SEARCH_INDEX) {
+    if (row.haystack.includes(needle)) {
+      hits.push(row.hit);
+      if (hits.length >= limit) break;
     }
   }
-
-  return hits.slice(0, limit);
+  return hits;
 }
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {

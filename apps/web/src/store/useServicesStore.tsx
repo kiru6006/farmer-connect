@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
+import { newId } from '../lib/id';
 
 export type ServiceReqStatus =
   | 'SUBMITTED'
@@ -174,31 +176,13 @@ interface ServicesContextValue extends ServicesState {
 
 const ServicesContext = createContext<ServicesContextValue | null>(null);
 
-function loadServices(): ServicesState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_SERVICES_STATE;
-    return { ...INITIAL_SERVICES_STATE, ...JSON.parse(raw) };
-  } catch {
-    return INITIAL_SERVICES_STATE;
-  }
-}
-
 export function ServicesProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ServicesState>(loadServices);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore quota errors
-    }
-  }, [state]);
+  const [state, setState] = usePersistentState<ServicesState>(STORAGE_KEY, INITIAL_SERVICES_STATE);
 
   const registerProvider: ServicesContextValue['registerProvider'] = (input) => {
     const rec: ServiceProviderRecord = {
       ...input,
-      id: `SRV-${Date.now().toString(36).toUpperCase()}`,
+      id: newId('SRV'),
       verificationLevel: 'BASIC_PROFILE',
     };
     setState((prev) => ({ ...prev, providers: [rec, ...prev.providers] }));

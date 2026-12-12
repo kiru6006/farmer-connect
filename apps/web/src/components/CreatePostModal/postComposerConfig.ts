@@ -1,4 +1,4 @@
-import type { GeoSelectionValue } from '../../data/tnGeoMaster';
+import { formatGeoSummary, type GeoSelectionValue } from '../../data/tnGeoMaster';
 
 export type PostCategoryKey =
   | 'sell_produce'
@@ -198,6 +198,33 @@ export const POST_CATEGORIES: PostCategoryMeta[] = [
 
 export function getCategoryMeta(key: PostCategoryKey): PostCategoryMeta {
   return POST_CATEGORIES.find((c) => c.key === key) || POST_CATEGORIES[0];
+}
+
+export function draftToPostPayload(
+  draft: PostComposerDraft,
+  status: 'DRAFT' | 'PUBLISHED',
+  ownerName: string
+) {
+  const meta = getCategoryMeta(draft.category);
+  return {
+    postType: meta.legacyPostType,
+    categoryKey: draft.category,
+    status,
+    ownerName,
+    title: draft.title.trim() || `${meta.labelEn} Draft`,
+    summary: draft.body.trim(),
+    cropOrItem: draft.specs.cropName || draft.specs.productRequired || draft.specs.cropOrLivestock,
+    quantity: draft.specs.quantity ? Number(draft.specs.quantity) : undefined,
+    unit: draft.specs.unit || 'kg',
+    userPostedPriceInr: draft.specs.price ? Number(draft.specs.price) : undefined,
+    district: draft.geo.districtNameEn,
+    talukOrBlock: draft.geo.blockNameEn || draft.geo.talukNameEn || draft.geo.districtNameEn,
+    villageApprox: formatGeoSummary(draft.geo, 'en'),
+    geo: draft.geo,
+    scheduleDateTime: draft.scheduleDateTime,
+    media: draft.media,
+    specs: draft.specs,
+  };
 }
 
 export function validatePostDraft(draft: PostComposerDraft): Record<string, string> {

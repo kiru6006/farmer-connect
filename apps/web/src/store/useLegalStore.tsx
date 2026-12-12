@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { usePersistentState } from '../hooks/usePersistentState';
+import { newId } from '../lib/id';
 
 export interface LegalRequestRecord {
   id: string;
@@ -190,31 +192,13 @@ interface LegalContextValue extends LegalState {
 
 const LegalContext = createContext<LegalContextValue | null>(null);
 
-function loadLegal(): LegalState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_LEGAL_STATE;
-    return { ...INITIAL_LEGAL_STATE, ...JSON.parse(raw) };
-  } catch {
-    return INITIAL_LEGAL_STATE;
-  }
-}
-
 export function LegalProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<LegalState>(loadLegal);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore quota errors
-    }
-  }, [state]);
+  const [state, setState] = usePersistentState<LegalState>(STORAGE_KEY, INITIAL_LEGAL_STATE);
 
   const createRequest: LegalContextValue['createRequest'] = (input) => {
     const rec: LegalRequestRecord = {
       ...input,
-      id: `LEG-${Date.now().toString(36).toUpperCase()}`,
+      id: newId('LEG'),
       caseCode: `UU-LEG-2026-${(state.requests.length + 51).toString().padStart(4, '0')}`,
       conflictCheckPassed: false,
       status: 'OPEN',

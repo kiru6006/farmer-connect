@@ -1,6 +1,8 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { PostCategoryKey, PostMediaItem } from '../components/CreatePostModal/postComposerConfig';
 import type { GeoSelectionValue } from '../data/tnGeoMaster';
+import { usePersistentState } from '../hooks/usePersistentState';
+import { newId } from '../lib/id';
 
 export interface ExchangeFeedPost {
   id: string;
@@ -258,32 +260,14 @@ interface ExchangeContextValue extends ExchangeState {
 
 const ExchangeContext = createContext<ExchangeContextValue | null>(null);
 
-function loadExchange(): ExchangeState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_EXCHANGE;
-    return { ...INITIAL_EXCHANGE, ...JSON.parse(raw) };
-  } catch {
-    return INITIAL_EXCHANGE;
-  }
-}
-
 export function ExchangeProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ExchangeState>(loadExchange);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore quota errors
-    }
-  }, [state]);
+  const [state, setState] = usePersistentState<ExchangeState>(STORAGE_KEY, INITIAL_EXCHANGE);
 
   const addPost: ExchangeContextValue['addPost'] = (input) => {
     const rec: ExchangeFeedPost = {
       ...input,
       status: input.status || 'PUBLISHED',
-      id: `EX-${Date.now().toString(36).toUpperCase()}`,
+      id: newId('EX'),
       isMine: true,
       interestedCount: 0,
       createdAt: new Date().toISOString(),
