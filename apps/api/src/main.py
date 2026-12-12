@@ -15,11 +15,12 @@ from src.modules.r5_router import router as r5_router
 from src.modules.employment_router import router as employment_router
 from src.modules.legal_router import router as legal_router
 from src.modules.exchange_router import router as exchange_router
+from src.modules.services_router import router as services_router
 
 app = FastAPI(
     title="Uzhavar Uravu (TN-IFN) API",
-    version="3.3.0",
-    description="Tamil Nadu Integrated Farmers Network, Employment, Legal Services & Uzhavar Exchange",
+    version="3.4.0",
+    description="Tamil Nadu Integrated Farmers Network, Employment, Legal, Exchange & Farmer Services",
 )
 app.include_router(r2_router)
 app.include_router(r3_router)
@@ -28,6 +29,7 @@ app.include_router(r5_router)
 app.include_router(employment_router)
 app.include_router(legal_router)
 app.include_router(exchange_router)
+app.include_router(services_router)
 
 app.add_middleware(
     CORSMiddleware,
