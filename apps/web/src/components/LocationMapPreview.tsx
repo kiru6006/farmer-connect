@@ -1,4 +1,5 @@
 import { ExternalLink, MapPin, ShieldCheck } from 'lucide-react';
+import { TN_38_DISTRICTS, TN_TALUKS } from '../data/tnGeoMaster';
 
 export interface ApproxCoords {
   lat: number;
@@ -6,24 +7,29 @@ export interface ApproxCoords {
   label: string;
 }
 
-const LOCATION_CENTROIDS: Array<{ match: string; lat: number; lng: number; label: string }> = [
-  { match: 'nallampalli', lat: 12.0942, lng: 78.1494, label: 'Nallampalli, Dharmapuri' },
-  { match: 'karimangalam', lat: 12.3019, lng: 78.2047, label: 'Karimangalam, Dharmapuri' },
-  { match: 'pennagaram', lat: 12.1292, lng: 77.8981, label: 'Pennagaram, Dharmapuri' },
-  { match: 'palacode', lat: 12.3046, lng: 78.0827, label: 'Palacode, Dharmapuri' },
-  { match: 'mallapuram', lat: 12.2485, lng: 78.1052, label: 'Mallapuram, Palacode' },
-  { match: 'harur', lat: 12.0493, lng: 78.4856, label: 'Harur, Dharmapuri' },
-  { match: 'hosur', lat: 12.7409, lng: 77.8253, label: 'Hosur, Krishnagiri' },
-  { match: 'krishnagiri', lat: 12.5186, lng: 78.2137, label: 'Krishnagiri District' },
-  { match: 'salem', lat: 11.6643, lng: 78.1460, label: 'Salem District' },
-  { match: 'dharmapuri', lat: 12.1211, lng: 78.1582, label: 'Dharmapuri District' },
-  { match: 'tamil nadu', lat: 11.1271, lng: 78.6569, label: 'Tamil Nadu' },
-];
-
 export function resolveApproxCoords(locationText: string): ApproxCoords {
   const low = locationText.toLowerCase();
-  for (const c of LOCATION_CENTROIDS) {
-    if (low.includes(c.match)) return { lat: c.lat, lng: c.lng, label: c.label };
+  // Prefer specific sub-district taluks before district-headquarter names (e.g. Karimangalam before Dharmapuri)
+  const sortedTaluks = [...TN_TALUKS].sort((a, b) => {
+    const aIsHq = TN_38_DISTRICTS.some((d) => d.nameEn === a.nameEn) ? 1 : 0;
+    const bIsHq = TN_38_DISTRICTS.some((d) => d.nameEn === b.nameEn) ? 1 : 0;
+    if (aIsHq !== bIsHq) return aIsHq - bIsHq;
+    return b.nameEn.length - a.nameEn.length;
+  });
+  for (const t of sortedTaluks) {
+    if (
+      t.approxLat !== undefined &&
+      t.approxLng !== undefined &&
+      (low.includes(t.nameEn.toLowerCase()) || low.includes(t.nameTa.toLowerCase()))
+    ) {
+      return { lat: t.approxLat, lng: t.approxLng, label: `${t.nameEn}, Tamil Nadu` };
+    }
+  }
+  for (const d of TN_38_DISTRICTS) {
+    const names = [d.nameEn, d.nameTa, ...d.aliases];
+    if (names.some((n) => low.includes(n.toLowerCase()))) {
+      return { lat: d.approxLat, lng: d.approxLng, label: `${d.nameEn} District` };
+    }
   }
   return { lat: 12.1211, lng: 78.1582, label: locationText || 'Dharmapuri, Tamil Nadu' };
 }
