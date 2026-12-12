@@ -5,16 +5,35 @@ import {
   Briefcase,
   Building2,
   Droplets,
+  Edit3,
   FileText,
   Gavel,
   Layers,
+  MapPin,
+  Plus,
   Scale,
+  Send,
   ShieldCheck,
   ShoppingBag,
   Sprout,
+  Trash2,
   Users,
   Wrench,
 } from 'lucide-react';
+import { CreatePostModal } from '../../components/CreatePostModal/CreatePostModal';
+import {
+  getCategoryMeta,
+  type PostComposerDraft,
+} from '../../components/CreatePostModal/postComposerConfig';
+import {
+  formatGeoSummary,
+  TN_38_DISTRICTS,
+  TN_DEVELOPMENT_BLOCKS,
+  TN_HABITATIONS,
+  TN_TALUKS,
+  TN_URBAN_LOCAL_BODIES,
+  TN_VILLAGE_PANCHAYATS,
+} from '../../data/tnGeoMaster';
 import { canAccessTechnicalDocs } from '../../lib/navigationMap';
 import { useAppStore } from '../../store/useAppStore';
 import { useEmploymentStore } from '../../store/useEmploymentStore';
@@ -133,12 +152,124 @@ export function CommunityHub() {
 
 export function MyFarmHub() {
   const { lang, navigateTo } = useAppStore();
-  const { posts, produceLots } = useExchangeStore();
+  const { posts, produceLots, addPost, updatePost, publishDraft, deletePost } = useExchangeStore();
   const { requests: serviceRequests } = useServicesStore();
   const { seekers, applications } = useEmploymentStore();
   const { requests: legalCases } = useLegalStore();
 
   const [tab, setTab] = useState<'activity' | 'records' | 'support'>('activity');
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editingDraft, setEditingDraft] = useState<PostComposerDraft | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const myDrafts = posts.filter((p) => p.status === 'DRAFT');
+  const myPublished = posts.filter((p) => p.status !== 'DRAFT');
+
+  const openEditForPost = (p: (typeof posts)[number]) => {
+    const fallbackDistrict =
+      TN_38_DISTRICTS.find((d) => d.nameEn.toLowerCase() === p.district.toLowerCase()) ||
+      TN_38_DISTRICTS.find((d) => d.id === 'TN-D-DHARMAPURI')!;
+    setEditingPostId(p.id);
+    setEditingDraft({
+      id: p.id,
+      category: p.categoryKey || 'sell_produce',
+      title: p.title,
+      body: p.summary,
+      scheduleDateTime: p.scheduleDateTime || '2026-12-16T08:00',
+      geo: p.geo || {
+        areaType: 'RURAL',
+        districtId: fallbackDistrict.id,
+        districtNameEn: fallbackDistrict.nameEn,
+        districtNameTa: fallbackDistrict.nameTa,
+        approxLat: fallbackDistrict.approxLat,
+        approxLng: fallbackDistrict.approxLng,
+      },
+      media: p.media || [],
+      specs: p.specs || {
+        cropName: p.cropOrItem || '',
+        quantity: p.quantity ? String(p.quantity) : '',
+        price: p.userPostedPriceInr ? String(p.userPostedPriceInr) : '',
+        unit: p.unit || 'kg',
+      },
+      contactPref: 'CALL_AFTER_CONSENT',
+    });
+    setComposerOpen(true);
+  };
+
+  const handleSaveDraft = (d: PostComposerDraft) => {
+    const meta = getCategoryMeta(d.category);
+    if (editingPostId) {
+      updatePost(editingPostId, {
+        postType: meta.legacyPostType,
+        categoryKey: d.category,
+        status: 'DRAFT',
+        title: d.title.trim() || `${meta.labelEn} Draft`,
+        summary: d.body.trim(),
+        district: d.geo.districtNameEn,
+        villageApprox: formatGeoSummary(d.geo, 'en'),
+        geo: d.geo,
+        scheduleDateTime: d.scheduleDateTime,
+        media: d.media,
+        specs: d.specs,
+      });
+    } else {
+      addPost({
+        postType: meta.legacyPostType,
+        categoryKey: d.category,
+        status: 'DRAFT',
+        ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
+        title: d.title.trim() || `${meta.labelEn} Draft`,
+        summary: d.body.trim(),
+        district: d.geo.districtNameEn,
+        talukOrBlock: d.geo.blockNameEn || d.geo.talukNameEn || d.geo.districtNameEn,
+        villageApprox: formatGeoSummary(d.geo, 'en'),
+        geo: d.geo,
+        scheduleDateTime: d.scheduleDateTime,
+        media: d.media,
+        specs: d.specs,
+      });
+    }
+    setEditingPostId(null);
+    setEditingDraft(null);
+  };
+
+  const handlePublish = (d: PostComposerDraft) => {
+    const meta = getCategoryMeta(d.category);
+    if (editingPostId) {
+      updatePost(editingPostId, {
+        postType: meta.legacyPostType,
+        categoryKey: d.category,
+        status: 'PUBLISHED',
+        title: d.title.trim(),
+        summary: d.body.trim(),
+        district: d.geo.districtNameEn,
+        villageApprox: formatGeoSummary(d.geo, 'en'),
+        geo: d.geo,
+        scheduleDateTime: d.scheduleDateTime,
+        media: d.media,
+        specs: d.specs,
+      });
+    } else {
+      addPost({
+        postType: meta.legacyPostType,
+        categoryKey: d.category,
+        status: 'PUBLISHED',
+        ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
+        title: d.title.trim(),
+        summary: d.body.trim(),
+        district: d.geo.districtNameEn,
+        talukOrBlock: d.geo.blockNameEn || d.geo.talukNameEn || d.geo.districtNameEn,
+        villageApprox: formatGeoSummary(d.geo, 'en'),
+        geo: d.geo,
+        scheduleDateTime: d.scheduleDateTime,
+        media: d.media,
+        specs: d.specs,
+      });
+    }
+    setEditingPostId(null);
+    setEditingDraft(null);
+  };
 
   return (
     <div className="space-y-4">
@@ -170,27 +301,148 @@ export function MyFarmHub() {
       </section>
 
       {tab === 'activity' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <button type="button" onClick={() => navigateTo('market', 'exchange')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
-            <p className="text-slate-500 font-semibold">My Feed Posts & Produce</p>
-            <p className="mt-1 text-2xl font-bold text-rose-950">{posts.length + produceLots.length}</p>
-            <p className="mt-1 text-[11px] font-bold text-rose-900">Manage Listings →</p>
-          </button>
-          <button type="button" onClick={() => navigateTo('services', 'all_services')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
-            <p className="text-slate-500 font-semibold">My Service Requests & Bookings</p>
-            <p className="mt-1 text-2xl font-bold text-rose-950">{serviceRequests.length}</p>
-            <p className="mt-1 text-[11px] font-bold text-rose-900">Compare Quotes →</p>
-          </button>
-          <button type="button" onClick={() => navigateTo('services', 'employment')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
-            <p className="text-slate-500 font-semibold">My Job Profiles & Applications</p>
-            <p className="mt-1 text-2xl font-bold text-rose-950">{seekers.length + applications.length}</p>
-            <p className="mt-1 text-[11px] font-bold text-rose-900">Track Status →</p>
-          </button>
-          <button type="button" onClick={() => navigateTo('messages', 'inbox')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
-            <p className="text-slate-500 font-semibold">Messages & DPDP Privacy</p>
-            <p className="mt-1 text-sm font-bold text-emerald-800">Private & Encrypted</p>
-            <p className="mt-1 text-[11px] font-bold text-rose-900">Open Messages / Export →</p>
-          </button>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <button type="button" onClick={() => navigateTo('market', 'exchange')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
+              <p className="text-slate-500 font-semibold">My Feed Posts & Produce</p>
+              <p className="mt-1 text-2xl font-bold text-rose-950">{posts.length + produceLots.length}</p>
+              <p className="mt-1 text-[11px] font-bold text-rose-900">Manage Listings →</p>
+            </button>
+            <button type="button" onClick={() => navigateTo('services', 'all_services')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
+              <p className="text-slate-500 font-semibold">My Service Requests & Bookings</p>
+              <p className="mt-1 text-2xl font-bold text-rose-950">{serviceRequests.length}</p>
+              <p className="mt-1 text-[11px] font-bold text-rose-900">Compare Quotes →</p>
+            </button>
+            <button type="button" onClick={() => navigateTo('services', 'employment')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
+              <p className="text-slate-500 font-semibold">My Job Profiles & Applications</p>
+              <p className="mt-1 text-2xl font-bold text-rose-950">{seekers.length + applications.length}</p>
+              <p className="mt-1 text-[11px] font-bold text-rose-900">Track Status →</p>
+            </button>
+            <button type="button" onClick={() => navigateTo('messages', 'inbox')} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-rose-300 cursor-pointer">
+              <p className="text-slate-500 font-semibold">Messages & DPDP Privacy</p>
+              <p className="mt-1 text-sm font-bold text-emerald-800">Private & Encrypted</p>
+              <p className="mt-1 text-[11px] font-bold text-rose-900">Open Messages / Export →</p>
+            </button>
+          </div>
+
+          {/* My Drafts & Published Posts Management */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-slate-900">
+                {lang === 'ta' ? 'என் பதிவுகள் & வரைவுகள்' : 'My Posts & Drafts'} ({myDrafts.length} drafts · {myPublished.length} published)
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingPostId(null);
+                  setEditingDraft(null);
+                  setComposerOpen(true);
+                }}
+                className="inline-flex items-center gap-1 rounded-xl bg-rose-900 px-3 py-1.5 font-bold text-white hover:bg-rose-800 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" /> {lang === 'ta' ? 'புதிய பதிவு' : 'Create Post'}
+              </button>
+            </div>
+
+            {myDrafts.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-amber-800">Saved Drafts</p>
+                {myDrafts.map((d) => (
+                  <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                    <div>
+                      <p className="font-bold text-slate-900">{d.title}</p>
+                      <p className="text-[11px] text-slate-600">{d.postType} · {d.villageApprox}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditForPost(d)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-bold text-slate-700 cursor-pointer"
+                      >
+                        <Edit3 className="h-3 w-3" /> Continue Editing
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => publishDraft(d.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 font-bold text-white cursor-pointer"
+                      >
+                        <Send className="h-3 w-3" /> Publish
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(d.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1 font-bold text-red-700 cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Published Posts</p>
+              {myPublished.slice(0, 6).map((p) => (
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                  <div>
+                    <p className="font-bold text-slate-900">{p.title}</p>
+                    <p className="text-[11px] text-slate-600">{p.postType} · {p.villageApprox}, {p.district}</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditForPost(p)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-bold text-slate-700 cursor-pointer"
+                    >
+                      <Edit3 className="h-3 w-3" /> Edit
+                    </button>
+                    {confirmDeleteId === p.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            deletePost(p.id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="rounded-lg bg-red-600 px-2 py-1 font-bold text-white cursor-pointer"
+                        >
+                          Confirm Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-lg border border-slate-300 bg-white px-2 py-1 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(p.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1 font-bold text-red-700 cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <CreatePostModal
+            open={composerOpen}
+            editingDraft={editingDraft}
+            onClose={() => {
+              setComposerOpen(false);
+              setEditingPostId(null);
+              setEditingDraft(null);
+            }}
+            onSaveDraft={handleSaveDraft}
+            onPublish={handlePublish}
+          />
         </div>
       )}
 
@@ -312,6 +564,41 @@ export function MoreHub() {
             <button type="button" onClick={() => navigateTo('services', 'employment')} className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 font-bold text-slate-800 cursor-pointer">
               MLA Employment Dashboard
             </button>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+            <p className="font-bold text-slate-800 flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-rose-800" />
+              TN Geographic Master Status (Dual Hierarchy · Revenue vs Local Government)
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
+              <div className="rounded-lg bg-white p-2 border border-slate-200">
+                <p className="text-[10px] text-slate-500">Districts</p>
+                <p className="text-sm font-bold text-emerald-800">{TN_38_DISTRICTS.length} / 38</p>
+              </div>
+              <div className="rounded-lg bg-white p-2 border border-slate-200">
+                <p className="text-[10px] text-slate-500">Revenue Taluks</p>
+                <p className="text-sm font-bold text-slate-900">{TN_TALUKS.length}</p>
+              </div>
+              <div className="rounded-lg bg-white p-2 border border-slate-200">
+                <p className="text-[10px] text-slate-500">Dev. Blocks</p>
+                <p className="text-sm font-bold text-slate-900">{TN_DEVELOPMENT_BLOCKS.length}</p>
+              </div>
+              <div className="rounded-lg bg-white p-2 border border-slate-200">
+                <p className="text-[10px] text-slate-500">V. Panchayats</p>
+                <p className="text-sm font-bold text-slate-900">{TN_VILLAGE_PANCHAYATS.length}</p>
+              </div>
+              <div className="rounded-lg bg-white p-2 border border-slate-200">
+                <p className="text-[10px] text-slate-500">Habitations</p>
+                <p className="text-sm font-bold text-slate-900">{TN_HABITATIONS.length}</p>
+              </div>
+              <div className="rounded-lg bg-white p-2 border border-slate-200">
+                <p className="text-[10px] text-slate-500">Urban ULBs</p>
+                <p className="text-sm font-bold text-slate-900">{TN_URBAN_LOCAL_BODIES.length}</p>
+              </div>
+            </div>
+            <p className="text-[10px] text-amber-800">
+              Bulk official LGD / TN RDPR CSV import pending for full 12,525 village panchayats across non-pilot districts (use apps/api/scripts/validate_geo_master.py).
+            </p>
           </div>
         </section>
       )}

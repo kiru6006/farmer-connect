@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import {
   Bookmark,
   Bot,
@@ -8,20 +8,26 @@ import {
   EyeOff,
   Flag,
   HelpCircle,
-  ImagePlus,
   Map,
   MapPin,
   Mic,
-  Send,
   Share2,
   Sprout,
   ThumbsUp,
   Truck,
   Users,
-  Volume2,
   Wrench,
 } from 'lucide-react';
+import { CreatePostModal } from '../../components/CreatePostModal/CreatePostModal';
+import {
+  getCategoryMeta,
+  type PostCategoryKey,
+  type PostComposerDraft,
+  type PostMediaItem,
+} from '../../components/CreatePostModal/postComposerConfig';
+import { renderSafeFormattedText } from '../../components/CreatePostModal/RichTextEditor';
 import { formatPostDateTime, LocationMapPreview } from '../../components/LocationMapPreview';
+import { formatGeoSummary, TN_38_DISTRICTS } from '../../data/tnGeoMaster';
 import { PILOT_COMMUNITIES, VERIFIED_SCHEMES } from '../../data/pilotData';
 import {
   parseFarmerVoiceTranscript,
@@ -74,7 +80,19 @@ interface UnifiedFeedCard {
   isDemo?: boolean;
   interestedCount?: number;
   exchangePostId?: string;
+  media?: PostMediaItem[];
 }
+
+const ACTION_TO_CATEGORY: Record<ComposerAction, PostCategoryKey> = {
+  'I Have Produce': 'sell_produce',
+  'I Need Products': 'buy_products',
+  'I Need a Service': 'need_service',
+  'I Offer a Service': 'offer_service',
+  Transport: 'transport',
+  'Find Workers': 'employment',
+  'Ask an Expert': 'ask_expert',
+  'Community Post': 'community',
+};
 
 export function FarmerFeedModule() {
   const {
@@ -99,105 +117,162 @@ export function FarmerFeedModule() {
   const [openMapIds, setOpenMapIds] = useState<string[]>([]);
   const [toast, setToast] = useState('');
 
-  // Unified Post Composer State
-  const [composerType, setComposerType] = useState<ComposerAction | null>(null);
-  const [cTitle, setCTitle] = useState('');
-  const [cBody, setCBody] = useState('');
-  const [cCrop, setCCrop] = useState('Tomato');
-  const [cQty, setCQty] = useState('500');
-  const [cPrice, setCPrice] = useState('22');
-  const [cVillage, setCVillage] = useState('Nallampalli');
-  const [cDateTime, setCDateTime] = useState('2026-12-15T07:00');
-  const [cMedia, setCMedia] = useState('');
+  // Popup CreatePostModal State
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalCategory, setModalCategory] = useState<PostCategoryKey>('sell_produce');
+  const [voicePrefillDraft, setVoicePrefillDraft] = useState<PostComposerDraft | null>(null);
+
+  const openComposer = (category: PostCategoryKey) => {
+    setVoicePrefillDraft(null);
+    setModalCategory(category);
+    setModalOpen(true);
+  };
 
   const handleVoiceFill = () => {
     const ext = parseFarmerVoiceTranscript(SAMPLE_TAMIL_VOICE);
-    setComposerType('Transport');
-    setCTitle(`${ext.produce} ${ext.quantityKg} kg — ${ext.taluk} → ${ext.destination}`);
-    setCBody(ext.transcript);
-    setCCrop(ext.produce || 'Tomato');
-    setCQty(String(ext.quantityKg || 1000));
-    setCVillage(ext.taluk || 'Karimangalam');
+    const dpi = TN_38_DISTRICTS.find((d) => d.id === 'TN-D-DHARMAPURI')!;
+    setVoicePrefillDraft({
+      category: 'transport',
+      title: `${ext.produce} ${ext.quantityKg} kg — ${ext.taluk} → ${ext.destination}`,
+      body: ext.transcript,
+      scheduleDateTime: '2026-12-16T07:00',
+      geo: {
+        areaType: 'REVENUE',
+        districtId: dpi.id,
+        districtNameEn: dpi.nameEn,
+        districtNameTa: dpi.nameTa,
+        talukNameEn: ext.taluk || 'Karimangalam',
+        approxLat: dpi.approxLat,
+        approxLng: dpi.approxLng,
+      },
+      media: [],
+      specs: {
+        transportMode: 'Need Transport',
+        destination: ext.destination || 'Hosur Market',
+        capacity: String(ext.quantityKg || 1000),
+      },
+      contactPref: 'CALL_AFTER_CONSENT',
+    });
+    setModalCategory('transport');
+    setModalOpen(true);
     speakTamilReadback(lang === 'ta' ? ext.readbackTa : ext.readbackEn, lang);
   };
 
-  const publishComposer = (e: FormEvent) => {
-    e.preventDefault();
-    if (!composerType || !cTitle.trim()) return;
+  const handleModalSaveDraft = (draft: PostComposerDraft) => {
+    const meta = getCategoryMeta(draft.category);
+    addPost({
+      postType: meta.legacyPostType,
+      categoryKey: draft.category,
+      status: 'DRAFT',
+      ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
+      title: draft.title.trim() || `${meta.labelEn} Draft`,
+      summary: draft.body.trim(),
+      cropOrItem: draft.specs.cropName || draft.specs.productRequired || draft.specs.cropOrLivestock,
+      quantity: draft.specs.quantity ? Number(draft.specs.quantity) : undefined,
+      unit: draft.specs.unit || 'kg',
+      userPostedPriceInr: draft.specs.price ? Number(draft.specs.price) : undefined,
+      district: draft.geo.districtNameEn,
+      talukOrBlock: draft.geo.blockNameEn || draft.geo.talukNameEn || draft.geo.districtNameEn,
+      villageApprox: formatGeoSummary(draft.geo, 'en'),
+      geo: draft.geo,
+      scheduleDateTime: draft.scheduleDateTime,
+      media: draft.media,
+      specs: draft.specs,
+    });
+    setToast(lang === 'ta' ? 'வரைவு "என் பண்ணை" பகுதியில் சேமிக்கப்பட்டது!' : 'Draft saved! View or edit it in My Farm.');
+  };
 
-    if (composerType === 'I Need a Service') {
+  const handleModalPublish = (draft: PostComposerDraft) => {
+    const meta = getCategoryMeta(draft.category);
+    if (draft.category === 'need_service') {
       createServiceReq({
         farmerName: lang === 'ta' ? 'விவசாயி' : 'Farmer',
         categoryCode: 'MACHINERY',
-        subcategory: cTitle.trim(),
-        description: cBody.trim() || cTitle.trim(),
-        district: district === 'KRISHNAGIRI' ? 'Krishnagiri' : 'Dharmapuri',
-        taluk: cVillage.trim(),
-        village: cVillage.trim(),
-        details: {},
-        isEmergency: false,
+        subcategory: draft.title.trim(),
+        description: draft.body.trim(),
+        district: draft.geo.districtNameEn,
+        taluk: draft.geo.talukNameEn || draft.geo.blockNameEn || draft.geo.districtNameEn,
+        village: formatGeoSummary(draft.geo, 'en'),
+        details: draft.specs,
+        isEmergency: draft.specs.urgency === 'Emergency',
       });
-    } else if (composerType === 'Ask an Expert') {
+    } else if (draft.category === 'ask_expert') {
       askQuestion(
         lang === 'ta' ? 'விவசாயி' : 'Farmer',
-        district === 'KRISHNAGIRI' ? 'Krishnagiri' : 'Dharmapuri',
-        cCrop,
-        `${cTitle.trim()}${cBody.trim() ? ` — ${cBody.trim()}` : ''}`
+        draft.geo.districtNameEn,
+        draft.specs.cropOrLivestock || 'Crop',
+        `${draft.title.trim()} — ${draft.body.trim()}`
       );
-    } else {
-      addPost({
-        postType: composerType === 'Transport' ? 'Need Transport' : composerType,
-        ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
-        title: cTitle.trim(),
-        summary: `${cBody.trim() || cTitle.trim()}${cDateTime ? ` · Scheduled: ${formatPostDateTime(cDateTime)}` : ''}${cMedia ? ` [Media: ${cMedia}]` : ''}`,
-        cropOrItem: cCrop,
-        quantity: cQty ? Number(cQty) : undefined,
-        unit: 'kg',
-        userPostedPriceInr: cPrice ? Number(cPrice) : undefined,
-        district: district === 'KRISHNAGIRI' ? 'Krishnagiri' : 'Dharmapuri',
-        talukOrBlock: cVillage.trim(),
-        villageApprox: `${cVillage.trim()} (Approx)`,
-      });
     }
-
+    addPost({
+      postType: meta.legacyPostType,
+      categoryKey: draft.category,
+      status: 'PUBLISHED',
+      ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
+      title: draft.title.trim(),
+      summary: draft.body.trim(),
+      cropOrItem: draft.specs.cropName || draft.specs.productRequired || draft.specs.cropOrLivestock,
+      quantity: draft.specs.quantity ? Number(draft.specs.quantity) : undefined,
+      unit: draft.specs.unit || 'kg',
+      userPostedPriceInr: draft.specs.price ? Number(draft.specs.price) : undefined,
+      district: draft.geo.districtNameEn,
+      talukOrBlock: draft.geo.blockNameEn || draft.geo.talukNameEn || draft.geo.districtNameEn,
+      villageApprox: formatGeoSummary(draft.geo, 'en'),
+      geo: draft.geo,
+      scheduleDateTime: draft.scheduleDateTime,
+      media: draft.media,
+      specs: draft.specs,
+    });
     setToast(lang === 'ta' ? 'உங்கள் பதிவு விவசாயிகள் ஊட்டத்தில் வெளியிடப்பட்டது!' : 'Post published to Farmer Community Feed!');
-    setComposerType(null);
-    setCTitle('');
-    setCBody('');
-    setCMedia('');
   };
 
   // Assemble Unified Farmer Feed from all existing live stores (zero duplication)
   const cards: UnifiedFeedCard[] = [];
 
-  posts.forEach((p) => {
-    const isTransport = p.postType.toLowerCase().includes('transport') || p.postType.toLowerCase().includes('vehicle');
-    const isService = p.postType.toLowerCase().includes('service');
-    const isJob = p.postType.toLowerCase().includes('worker');
-    cards.push({
-      id: `post-${p.id}`,
-      chip: isTransport ? 'transport' : isService ? 'services' : isJob ? 'jobs' : 'products',
-      badgeLabel: p.postType,
-      badgeColor: isTransport
-        ? 'bg-teal-50 text-teal-800 border-teal-200'
-        : 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      author: p.ownerName,
-      location: `${p.villageApprox}, ${p.district}`,
-      postedAt: formatPostDateTime(p.createdAt),
-      title: p.title,
-      body: p.summary,
-      meta: [
-        ...(p.quantity ? [`Qty: ${p.quantity} ${p.unit || 'kg'}`] : []),
-        ...(p.userPostedPriceInr ? [`Expected: ₹${p.userPostedPriceInr}/${p.unit || 'kg'}`] : []),
-      ],
-      primaryCta: isTransport ? 'Join Transport' : 'Contact Farmer',
-      onPrimary: () => navigateTo(isTransport ? 'services' : 'messages', isTransport ? 'transport' : 'inbox'),
-      secondaryCta: `Interested (${p.interestedCount})`,
-      onSecondary: () => interactPost(p.id, 'interested'),
-      isDemo: p.isDemo,
-      exchangePostId: p.id,
+  posts
+    .filter((p) => p.status !== 'DRAFT')
+    .forEach((p) => {
+      const isTransport = p.postType.toLowerCase().includes('transport') || p.postType.toLowerCase().includes('vehicle');
+      const isService = p.postType.toLowerCase().includes('service');
+      const isJob = p.postType.toLowerCase().includes('worker') || p.categoryKey === 'employment';
+      const isExpert = p.categoryKey === 'ask_expert';
+      const isCommunity = p.categoryKey === 'community';
+      cards.push({
+        id: `post-${p.id}`,
+        chip: isTransport
+          ? 'transport'
+          : isService
+          ? 'services'
+          : isJob
+          ? 'jobs'
+          : isExpert
+          ? 'experts'
+          : isCommunity
+          ? 'community'
+          : 'products',
+        badgeLabel: p.postType,
+        badgeColor: isTransport
+          ? 'bg-teal-50 text-teal-800 border-teal-200'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        author: p.ownerName,
+        location: p.villageApprox.includes(p.district) ? p.villageApprox : `${p.villageApprox}, ${p.district}`,
+        postedAt: formatPostDateTime(p.createdAt),
+        scheduleDateTime: p.scheduleDateTime ? formatPostDateTime(p.scheduleDateTime) : undefined,
+        title: p.title,
+        body: p.summary,
+        meta: [
+          ...(p.quantity ? [`Qty: ${p.quantity} ${p.unit || 'kg'}`] : []),
+          ...(p.userPostedPriceInr ? [`Expected: ₹${p.userPostedPriceInr}/${p.unit || 'kg'}`] : []),
+        ],
+        primaryCta: isTransport ? 'Join Transport' : 'Contact Farmer',
+        onPrimary: () => navigateTo(isTransport ? 'services' : 'messages', isTransport ? 'transport' : 'inbox'),
+        secondaryCta: `Interested (${p.interestedCount})`,
+        onSecondary: () => interactPost(p.id, 'interested'),
+        isDemo: p.isDemo,
+        exchangePostId: p.id,
+        media: p.media,
+      });
     });
-  });
 
   vehicles.forEach((v) => {
     cards.push({
@@ -408,12 +483,12 @@ export function FarmerFeedModule() {
           </div>
         </section>
 
-        {/* Facebook-Style Create Post Composer */}
+        {/* Facebook-Style Create Post Composer Trigger (Opens Popup CreatePostModal) */}
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setComposerType(composerType || 'Community Post')}
+              onClick={() => openComposer('sell_produce')}
               className="flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-xs sm:text-sm text-slate-500 hover:bg-slate-100 cursor-pointer"
             >
               {lang === 'ta'
@@ -431,66 +506,32 @@ export function FarmerFeedModule() {
             </button>
           </div>
 
-          {/* 8 Large Composer Action Buttons */}
+          {/* 8 Large Composer Action Buttons — Each Opens CreatePostModal with Preselected Category */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             {COMPOSER_BUTTONS.map((btn) => {
               const Icon = btn.icon;
-              const active = composerType === btn.id;
               return (
                 <button
                   key={btn.id}
                   type="button"
-                  onClick={() => setComposerType(active ? null : btn.id)}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-[11px] font-bold cursor-pointer transition-colors ${
-                    active
-                      ? 'border-rose-900 bg-rose-900 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-300 hover:bg-rose-50'
-                  }`}
+                  onClick={() => openComposer(ACTION_TO_CATEGORY[btn.id])}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-950 cursor-pointer transition-colors"
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-rose-800" />
                   <span className="truncate">{lang === 'ta' ? btn.ta : btn.en}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Expandable Inline Composer Form */}
-          {composerType && (
-            <form onSubmit={publishComposer} className="rounded-xl border border-rose-200 bg-rose-50/40 p-3 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between font-bold text-rose-950">
-                <span>New Post: {composerType}</span>
-                <button type="button" onClick={() => setComposerType(null)} className="text-slate-500 cursor-pointer">Close</button>
-              </div>
-              <input required value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="Headline (e.g. Tomato 1,000 kg available / Paddy Harvester needed) *" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2" />
-              <textarea rows={2} value={cBody} onChange={(e) => setCBody(e.target.value)} placeholder="Details, harvest date, or requirements in Tamil / English..." className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2" />
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <input value={cCrop} onChange={(e) => setCCrop(e.target.value)} placeholder="Crop / Item" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
-                <input value={cQty} onChange={(e) => setCQty(e.target.value)} placeholder="Qty (kg)" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
-                <input value={cPrice} onChange={(e) => setCPrice(e.target.value)} placeholder="Price ₹" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
-                <input value={cVillage} onChange={(e) => setCVillage(e.target.value)} placeholder="Village / Taluk" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
-                <input type="datetime-local" value={cDateTime} onChange={(e) => setCDateTime(e.target.value)} aria-label="Date and Time" className="rounded-xl border border-slate-300 bg-white px-2 py-1.5" />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 cursor-pointer">
-                  <ImagePlus className="h-3.5 w-3.5 text-rose-900" />
-                  {cMedia || 'Photo / Video'}
-                  <input type="file" accept="image/*,video/*" onChange={(e) => setCMedia(e.target.files?.[0]?.name || '')} className="hidden" />
-                </label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => speakTamilReadback(cBody || cTitle, lang)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-1.5 font-bold text-white cursor-pointer"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" /> Read
-                  </button>
-                  <button type="submit" className="inline-flex items-center gap-1 rounded-xl bg-rose-900 px-4 py-1.5 font-bold text-white cursor-pointer">
-                    <Send className="h-3.5 w-3.5" /> Publish
-                  </button>
-                </div>
-              </div>
-            </form>
-          )}
+          <CreatePostModal
+            open={modalOpen}
+            initialCategory={modalCategory}
+            editingDraft={voicePrefillDraft}
+            onClose={() => setModalOpen(false)}
+            onSaveDraft={handleModalSaveDraft}
+            onPublish={handleModalPublish}
+          />
 
           {toast && (
             <p className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-900">
@@ -600,8 +641,23 @@ export function FarmerFeedModule() {
 
                   <div>
                     <h2 className="text-sm sm:text-base font-bold text-slate-900">{card.title}</h2>
-                    <p className="mt-1 text-xs text-slate-700 leading-relaxed">{card.body}</p>
+                    <div className="mt-1">{renderSafeFormattedText(card.body)}</div>
                   </div>
+
+                  {card.media && card.media.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {card.media.map((m) => (
+                        <div key={m.id} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                          {m.kind === 'image' ? (
+                            <img src={m.dataUrl} alt={m.caption || m.name} className="max-h-56 w-full object-cover" />
+                          ) : (
+                            <video src={m.dataUrl} controls className="max-h-56 w-full object-cover" />
+                          )}
+                          {m.caption && <p className="px-2 py-1 text-[11px] text-slate-600 bg-white">{m.caption}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   {card.meta.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
