@@ -21,6 +21,12 @@ import {
 import { speakTamilReadback } from '../../lib/voiceParser';
 import { useAppStore } from '../../store/useAppStore';
 import { useServicesStore } from '../../store/useServicesStore';
+import {
+  MyRequestsQuotesPanel,
+  ProviderOnboardingPanel,
+  ServiceRequestFormPanel,
+  ServicesAdminPanel,
+} from './ServiceWorkflowPanels';
 
 type ServicesView = 'discover' | 'request' | 'my_requests' | 'provider' | 'admin';
 
@@ -351,12 +357,18 @@ export function FarmerServicesModule() {
         </div>
       )}
 
-      {/* Placeholder hooks for Phase S3 workflow panels */}
-      {view !== 'discover' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
-          Loading {view} workflow...
-        </div>
+      {view === 'request' && (
+        <ServiceRequestFormPanel
+          initialCategory={selectedCat}
+          onCreated={() => {
+            setBanner(lang === 'ta' ? 'சேவை கோரிக்கை வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது!' : 'Service request submitted! Compare quotations below.');
+            setView('my_requests');
+          }}
+        />
       )}
+      {view === 'my_requests' && <MyRequestsQuotesPanel />}
+      {view === 'provider' && <ProviderOnboardingPanel />}
+      {view === 'admin' && <ServicesAdminPanel />}
     </div>
   );
 }
