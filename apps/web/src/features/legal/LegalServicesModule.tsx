@@ -21,6 +21,7 @@ import {
 import { calculateCompensationReview } from '../../lib/legalCalculator';
 import { useAppStore } from '../../store/useAppStore';
 import { useLegalStore } from '../../store/useLegalStore';
+import { KnowYourRightsPanel, LandAcquisitionPanel, MyLegalCasesPanel } from './LegalWorkspacePanels';
 
 type LegalAction = 'need_help' | 'provide_help' | 'compensation' | 'land_acq' | 'rights' | 'my_cases';
 
@@ -398,12 +399,9 @@ export function LegalServicesModule() {
         </div>
       )}
 
-      {/* Placeholder hooks for Phase L3 panels */}
-      {(action === 'land_acq' || action === 'rights' || action === 'my_cases') && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
-          Loading {action} workspace...
-        </div>
-      )}
+      {action === 'land_acq' && <LandAcquisitionPanel />}
+      {action === 'rights' && <KnowYourRightsPanel />}
+      {action === 'my_cases' && <MyLegalCasesPanel />}
     </div>
   );
 }
