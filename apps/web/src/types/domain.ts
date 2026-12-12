@@ -1,8 +1,11 @@
 export type Lang = 'ta' | 'en';
 
+export type PrimarySection = 'feed' | 'market' | 'services' | 'community' | 'my_farm' | 'more' | 'messages';
+
+// Preserves backward compatibility for all legacy tab IDs
 export type PortalTab =
+  | PrimarySection
   | 'home'
-  | 'services'
   | 'exchange'
   | 'employment'
   | 'legal'
@@ -11,12 +14,12 @@ export type PortalTab =
   | 'chat'
   | 'schemes'
   | 'grievances'
-  | 'market'
   | 'ai'
   | 'architecture';
 
 export type DistrictKey = 'ALL' | 'DHARMAPURI' | 'KRISHNAGIRI';
 export type ConstituencyKey = 'ALL' | '057' | '058' | '059' | '060' | '061';
+export type LocationScopeFilter = 'VILLAGE' | 'TALUK' | 'DISTRICT' | 'TAMIL_NADU';
 
 export type RoleKey =
   | 'FARMER'
