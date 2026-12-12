@@ -16,7 +16,8 @@
 | [docs/02-high-level-design.md](./docs/02-high-level-design.md) | High-Level Design (C4 Context/Container, Trust Graph, Deterministic Rules, AI Gateway, DPDP Security) |
 | [docs/03-low-level-design.md](./docs/03-low-level-design.md) | Low-Level Design (PostgreSQL/PostGIS DDL, State Machines, REST/WS Contracts, React 19 Architecture) |
 | [docs/DOC-25-FARMER-LEGAL-CONNECT.md](./docs/DOC-25-FARMER-LEGAL-CONNECT.md) | Farmer Legal Services & Compensation Connect Specification (உழவர் சட்ட உதவி மையம்) |
-| [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Release Tracker (R0–R5, Employment v3.1, Legal DOC-25), Legal Checklist & External Data Dependencies |
+| [docs/DOC-26-UZHAVAR-EXCHANGE.md](./docs/DOC-26-UZHAVAR-EXCHANGE.md) | Uzhavar Exchange & Agricultural Expert Network Specification (உழவர் பரிமாற்றம்) |
+| [docs/IMPLEMENTATION_STATUS.md](./docs/IMPLEMENTATION_STATUS.md) | Release Tracker (R0–R5, Employment v3.1, Legal DOC-25, Exchange DOC-26), Legal Checklist & External Data Dependencies |
 
 ## Quick Start
 
