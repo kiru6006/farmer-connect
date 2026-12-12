@@ -1,8 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { PostCategoryKey, PostMediaItem } from '../components/CreatePostModal/postComposerConfig';
+import type { GeoSelectionValue } from '../data/tnGeoMaster';
 
 export interface ExchangeFeedPost {
   id: string;
   postType: string;
+  categoryKey?: PostCategoryKey;
+  status?: 'DRAFT' | 'PUBLISHED';
   ownerName: string;
   isMine?: boolean;
   title: string;
@@ -14,6 +18,10 @@ export interface ExchangeFeedPost {
   district: string;
   talukOrBlock: string;
   villageApprox: string;
+  geo?: GeoSelectionValue;
+  scheduleDateTime?: string;
+  media?: PostMediaItem[];
+  specs?: Record<string, string>;
   voiceTranscript?: string;
   interestedCount: number;
   saved?: boolean;
@@ -233,6 +241,9 @@ const INITIAL_EXCHANGE: ExchangeState = {
 
 interface ExchangeContextValue extends ExchangeState {
   addPost: (input: Omit<ExchangeFeedPost, 'id' | 'interestedCount' | 'createdAt'>) => void;
+  updatePost: (id: string, patch: Partial<ExchangeFeedPost>) => void;
+  publishDraft: (id: string) => void;
+  deletePost: (id: string) => void;
   interactPost: (id: string, kind: 'interested' | 'save' | 'report') => void;
   addProduceLot: (input: Omit<ProduceExchangeLot, 'id' | 'availableQty'>) => void;
   allocateProduce: (id: string, qty: number) => { ok: boolean; error?: string };
@@ -271,12 +282,36 @@ export function ExchangeProvider({ children }: { children: ReactNode }) {
   const addPost: ExchangeContextValue['addPost'] = (input) => {
     const rec: ExchangeFeedPost = {
       ...input,
+      status: input.status || 'PUBLISHED',
       id: `EX-${Date.now().toString(36).toUpperCase()}`,
       isMine: true,
       interestedCount: 0,
-      createdAt: new Date().toISOString().slice(0, 10),
+      createdAt: new Date().toISOString(),
     };
     setState((prev) => ({ ...prev, posts: [rec, ...prev.posts] }));
+  };
+
+  const updatePost: ExchangeContextValue['updatePost'] = (id, patch) => {
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    }));
+  };
+
+  const publishDraft: ExchangeContextValue['publishDraft'] = (id) => {
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.map((p) =>
+        p.id === id ? { ...p, status: 'PUBLISHED', createdAt: new Date().toISOString() } : p
+      ),
+    }));
+  };
+
+  const deletePost: ExchangeContextValue['deletePost'] = (id) => {
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.filter((p) => p.id !== id),
+    }));
   };
 
   const interactPost: ExchangeContextValue['interactPost'] = (id, kind) => {
@@ -397,6 +432,9 @@ export function ExchangeProvider({ children }: { children: ReactNode }) {
       value={{
         ...state,
         addPost,
+        updatePost,
+        publishDraft,
+        deletePost,
         interactPost,
         addProduceLot,
         allocateProduce,
