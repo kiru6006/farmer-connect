@@ -3,11 +3,13 @@ import {
   Bookmark,
   Bot,
   Briefcase,
+  CalendarClock,
   CloudRain,
   EyeOff,
   Flag,
   HelpCircle,
   ImagePlus,
+  Map,
   MapPin,
   Mic,
   Send,
@@ -19,6 +21,7 @@ import {
   Volume2,
   Wrench,
 } from 'lucide-react';
+import { formatPostDateTime, LocationMapPreview } from '../../components/LocationMapPreview';
 import { PILOT_COMMUNITIES, VERIFIED_SCHEMES } from '../../data/pilotData';
 import {
   parseFarmerVoiceTranscript,
@@ -59,7 +62,8 @@ interface UnifiedFeedCard {
   badgeColor: string;
   author: string;
   location: string;
-  time: string;
+  postedAt: string;
+  scheduleDateTime?: string;
   title: string;
   body: string;
   meta: string[];
@@ -92,6 +96,7 @@ export function FarmerFeedModule() {
   const [chip, setChip] = useState<FeedChip>(initialChip);
   const [hiddenChips, setHiddenChips] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [openMapIds, setOpenMapIds] = useState<string[]>([]);
   const [toast, setToast] = useState('');
 
   // Unified Post Composer State
@@ -102,6 +107,7 @@ export function FarmerFeedModule() {
   const [cQty, setCQty] = useState('500');
   const [cPrice, setCPrice] = useState('22');
   const [cVillage, setCVillage] = useState('Nallampalli');
+  const [cDateTime, setCDateTime] = useState('2026-12-15T07:00');
   const [cMedia, setCMedia] = useState('');
 
   const handleVoiceFill = () => {
@@ -143,7 +149,7 @@ export function FarmerFeedModule() {
         postType: composerType === 'Transport' ? 'Need Transport' : composerType,
         ownerName: lang === 'ta' ? 'நீங்கள்' : 'You',
         title: cTitle.trim(),
-        summary: cBody.trim() || `${cTitle.trim()}${cMedia ? ` [Media: ${cMedia}]` : ''}`,
+        summary: `${cBody.trim() || cTitle.trim()}${cDateTime ? ` · Scheduled: ${formatPostDateTime(cDateTime)}` : ''}${cMedia ? ` [Media: ${cMedia}]` : ''}`,
         cropOrItem: cCrop,
         quantity: cQty ? Number(cQty) : undefined,
         unit: 'kg',
@@ -177,7 +183,7 @@ export function FarmerFeedModule() {
         : 'bg-emerald-50 text-emerald-800 border-emerald-200',
       author: p.ownerName,
       location: `${p.villageApprox}, ${p.district}`,
-      time: p.createdAt,
+      postedAt: formatPostDateTime(p.createdAt),
       title: p.title,
       body: p.summary,
       meta: [
@@ -201,7 +207,8 @@ export function FarmerFeedModule() {
       badgeColor: 'bg-teal-50 text-teal-800 border-teal-200',
       author: v.providerName,
       location: `${v.originDistrict} → ${v.destinationMarket}`,
-      time: v.departureDate,
+      postedAt: formatPostDateTime('2026-12-12T18:00:00+05:30'),
+      scheduleDateTime: `Departure: ${formatPostDateTime(v.departureDate)}`,
       title: `Vehicle Available: ${v.originDistrict} to ${v.destinationMarket}`,
       body: `${v.vehicleType} with spare shared capacity for farmers travelling on the same route.`,
       meta: [
@@ -221,8 +228,9 @@ export function FarmerFeedModule() {
       badgeLabel: sp.categoryCode,
       badgeColor: 'bg-rose-50 text-rose-900 border-rose-200',
       author: sp.name,
-      location: `${sp.village}, ${sp.district}`,
-      time: sp.emergencyAvailable ? 'Emergency Ready' : 'Available',
+      location: `${sp.village}, ${sp.taluk} Taluk, ${sp.district}`,
+      postedAt: formatPostDateTime('2026-12-12T17:30:00+05:30'),
+      scheduleDateTime: sp.emergencyAvailable ? '24x7 Emergency Available' : 'Available Today (08:00 AM – 07:00 PM)',
       title: `${sp.subcategories[0] || sp.categoryCode} — ${sp.taluk}`,
       body: sp.pricingSummary,
       meta: [sp.farmVisit ? 'Farm Visit' : 'Centre Visit', sp.isFreeService ? 'FREE Service' : 'Paid'],
@@ -239,8 +247,8 @@ export function FarmerFeedModule() {
       badgeLabel: `Service Needed · ${sr.categoryCode}`,
       badgeColor: 'bg-amber-50 text-amber-900 border-amber-200',
       author: sr.farmerName,
-      location: `${sr.village}, ${sr.district}`,
-      time: sr.createdAt,
+      location: `${sr.village}, ${sr.taluk} Taluk, ${sr.district}`,
+      postedAt: formatPostDateTime(sr.createdAt),
       title: `${sr.subcategory} Required`,
       body: sr.description,
       meta: [`Status: ${sr.status}`],
@@ -258,8 +266,9 @@ export function FarmerFeedModule() {
         badgeLabel: `Job · ${j.categoryCode}`,
         badgeColor: 'bg-indigo-50 text-indigo-800 border-indigo-200',
         author: j.orgName,
-        location: `${j.workLocation} (AC ${j.constituencyCode})`,
-        time: `Due ${j.applicationDeadline}`,
+        location: `${j.workLocation}, Dharmapuri (AC ${j.constituencyCode})`,
+        postedAt: formatPostDateTime(j.createdAt),
+        scheduleDateTime: `Apply By: ${formatPostDateTime(j.applicationDeadline)}`,
         title: `${j.designation} (${j.vacanciesCount} Vacancies)`,
         body: j.description,
         meta: [j.locationScope, j.employmentType],
@@ -275,8 +284,9 @@ export function FarmerFeedModule() {
       badgeLabel: 'Ask an Expert',
       badgeColor: 'bg-amber-50 text-amber-900 border-amber-200',
       author: q.farmerName,
-      location: q.district,
-      time: `${q.responses.length} Expert Reply`,
+      location: `${q.district}, Tamil Nadu`,
+      postedAt: formatPostDateTime('2026-12-12T16:15:00+05:30'),
+      scheduleDateTime: `${q.responses.length} Expert Reply`,
       title: q.question,
       body: q.responses[0]?.body || 'Awaiting agricultural expert guidance.',
       meta: [`Crop: ${q.cropName}`],
@@ -293,8 +303,9 @@ export function FarmerFeedModule() {
       badgeLabel: lang === 'ta' ? c.typeTa : c.typeEn,
       badgeColor: 'bg-slate-100 text-slate-800 border-slate-200',
       author: lang === 'ta' ? c.nameTa : c.nameEn,
-      location: c.district,
-      time: `${c.members} Members`,
+      location: `${c.district}, Tamil Nadu`,
+      postedAt: formatPostDateTime('2026-12-12T15:00:00+05:30'),
+      scheduleDateTime: `${c.members} Members`,
       title: lang === 'ta' ? c.nameTa : c.nameEn,
       body: lang === 'ta' ? c.latestPostTa : c.latestPostEn,
       meta: [c.isOfficialPost ? 'Official Advisory' : 'Community Discussion'],
@@ -312,7 +323,8 @@ export function FarmerFeedModule() {
       badgeColor: 'bg-rose-50 text-rose-900 border-rose-200',
       author: lang === 'ta' ? s.departmentTa : s.departmentEn,
       location: 'Tamil Nadu',
-      time: `${s.daysLeft}d left`,
+      postedAt: formatPostDateTime(s.verifiedOn),
+      scheduleDateTime: `Deadline: ${s.deadline} (${s.daysLeft}d left)`,
       title: lang === 'ta' ? s.nameTa : s.nameEn,
       body: lang === 'ta' ? s.benefitTa : s.benefitEn,
       meta: [`Deadline: ${s.deadline}`, `Verified: ${s.verifiedOn}`],
@@ -451,11 +463,12 @@ export function FarmerFeedModule() {
               </div>
               <input required value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="Headline (e.g. Tomato 1,000 kg available / Paddy Harvester needed) *" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2" />
               <textarea rows={2} value={cBody} onChange={(e) => setCBody(e.target.value)} placeholder="Details, harvest date, or requirements in Tamil / English..." className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2" />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <input value={cCrop} onChange={(e) => setCCrop(e.target.value)} placeholder="Crop / Item" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
                 <input value={cQty} onChange={(e) => setCQty(e.target.value)} placeholder="Qty (kg)" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
                 <input value={cPrice} onChange={(e) => setCPrice(e.target.value)} placeholder="Price ₹" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
                 <input value={cVillage} onChange={(e) => setCVillage(e.target.value)} placeholder="Village / Taluk" className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5" />
+                <input type="datetime-local" value={cDateTime} onChange={(e) => setCDateTime(e.target.value)} aria-label="Date and Time" className="rounded-xl border border-slate-300 bg-white px-2 py-1.5" />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 cursor-pointer">
@@ -531,7 +544,10 @@ export function FarmerFeedModule() {
                       </div>
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold text-slate-900">{card.author}</p>
-                        <p className="truncate text-[11px] text-slate-500">{card.location} · {card.time}</p>
+                        <p className="truncate text-[11px] text-slate-500 inline-flex items-center gap-1">
+                          <CalendarClock className="h-3 w-3 text-slate-400 shrink-0" />
+                          {card.postedAt}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -543,6 +559,44 @@ export function FarmerFeedModule() {
                       )}
                     </div>
                   </div>
+
+                  {/* Clear Date/Time + Location Bar with Interactive Area Map Toggle */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-1.5 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-700">
+                      <span className="inline-flex items-center gap-1 font-semibold">
+                        <MapPin className="h-3.5 w-3.5 text-rose-900 shrink-0" />
+                        {card.location}
+                      </span>
+                      {card.scheduleDateTime && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-teal-800">
+                          <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+                          {card.scheduleDateTime}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenMapIds((prev) =>
+                          prev.includes(card.id) ? prev.filter((x) => x !== card.id) : [...prev, card.id]
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-0.5 text-[10px] font-bold text-rose-900 hover:bg-rose-50 cursor-pointer"
+                    >
+                      <Map className="h-3 w-3" />
+                      {openMapIds.includes(card.id)
+                        ? lang === 'ta'
+                          ? 'வரைபடம் மறை'
+                          : 'Hide Map'
+                        : lang === 'ta'
+                          ? 'இட வரைபடம்'
+                          : 'Location Map'}
+                    </button>
+                  </div>
+
+                  {openMapIds.includes(card.id) && (
+                    <LocationMapPreview locationText={card.location} lang={lang} />
+                  )}
 
                   <div>
                     <h2 className="text-sm sm:text-base font-bold text-slate-900">{card.title}</h2>

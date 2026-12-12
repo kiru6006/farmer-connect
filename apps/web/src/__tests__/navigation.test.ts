@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatPostDateTime, resolveApproxCoords } from '../components/LocationMapPreview';
 import { canAccessTechnicalDocs, resolveLegacyTab } from '../lib/navigationMap';
 
 describe('Navigation Reorganisation & Legacy Route Preservation', () => {
@@ -19,5 +20,13 @@ describe('Navigation Reorganisation & Legacy Route Preservation', () => {
     expect(canAccessTechnicalDocs('EMPLOYER_VERIFIED')).toBe(false);
     expect(canAccessTechnicalDocs('BLOCK_MOD')).toBe(true);
     expect(canAccessTechnicalDocs('MLA')).toBe(true);
+  });
+
+  it('resolves approximate map coordinates and formats IST date/time for feed posts', () => {
+    const coords = resolveApproxCoords('Karimangalam (Approx), Dharmapuri');
+    expect(coords.label).toContain('Karimangalam');
+    expect(coords.lat).toBeGreaterThan(12);
+    const ts = formatPostDateTime('2026-12-12T18:00:00+05:30');
+    expect(ts).toContain('IST');
   });
 });
