@@ -2,6 +2,7 @@ export type Lang = 'ta' | 'en';
 
 export type PortalTab =
   | 'home'
+  | 'services'
   | 'exchange'
   | 'employment'
   | 'legal'

@@ -12,6 +12,7 @@ import {
   Repeat,
   Scale,
   Users,
+  Wrench,
 } from 'lucide-react';
 import { DHARMAPURI_CONSTITUENCIES } from '../data/employmentMaster';
 import { useAppStore } from '../store/useAppStore';
@@ -19,6 +20,7 @@ import type { ConstituencyKey, DistrictKey, PortalTab, RoleKey } from '../types/
 
 const NAV_ITEMS: Array<{ id: PortalTab; labelTa: string; labelEn: string; icon: typeof Home }> = [
   { id: 'home', labelTa: 'என் பண்ணை', labelEn: 'Farm Home', icon: Home },
+  { id: 'services', labelTa: 'விவசாய சேவைகள்', labelEn: 'Farmer Services', icon: Wrench },
   { id: 'exchange', labelTa: 'உழவர் பரிமாற்றம்', labelEn: 'Uzhavar Exchange', icon: Repeat },
   { id: 'employment', labelTa: 'வேலைவாய்ப்பு', labelEn: 'Employment', icon: Briefcase },
   { id: 'legal', labelTa: 'சட்ட உதவி', labelEn: 'Legal Services', icon: Gavel },

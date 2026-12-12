@@ -5,6 +5,11 @@ import { AppProvider, useAppStore } from './store/useAppStore';
 import { EmploymentProvider } from './store/useEmploymentStore';
 import { LegalProvider } from './store/useLegalStore';
 import { ExchangeProvider } from './store/useExchangeStore';
+import { ServicesProvider } from './store/useServicesStore';
+
+const FarmerServicesModule = lazy(() =>
+  import('./features/services/FarmerServicesModule').then((m) => ({ default: m.FarmerServicesModule }))
+);
 
 const UzhavarExchangeModule = lazy(() =>
   import('./features/exchange/UzhavarExchangeModule').then((m) => ({ default: m.UzhavarExchangeModule }))
@@ -60,6 +65,7 @@ function Shell() {
           }
         >
           {tab === 'home' && <HomeModule />}
+          {tab === 'services' && <FarmerServicesModule />}
           {tab === 'exchange' && <UzhavarExchangeModule />}
           {tab === 'employment' && <EmploymentModule />}
           {tab === 'legal' && <LegalServicesModule />}
@@ -86,7 +92,9 @@ export default function App() {
       <EmploymentProvider>
         <LegalProvider>
           <ExchangeProvider>
-            <Shell />
+            <ServicesProvider>
+              <Shell />
+            </ServicesProvider>
           </ExchangeProvider>
         </LegalProvider>
       </EmploymentProvider>
